@@ -176,29 +176,31 @@ export function HeroTinderCarousel({ products }: { products: Product[] }) {
             router.push(`/products/${item.slug}`);
           }
         }}
-        className={`absolute inset-0 w-full min-h-[540px] bg-surface-container-low overflow-hidden select-none ${
+        className={`absolute inset-0 w-full min-h-[540px] md:min-h-[480px] lg:min-h-[520px] md:h-full bg-surface-container-low overflow-hidden select-none md:grid md:grid-cols-12 ${
           interactive ? "cursor-grab active:cursor-grabbing" : ""
         } ${extraClass}`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={item.thumbnail_url}
-          alt={item.name}
-          draggable={false}
-          className="w-full h-[540px] object-cover pointer-events-none"
-        />
+        <div className="relative w-full h-[540px] md:h-full md:col-span-7 overflow-hidden bg-surface-container-low">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={item.thumbnail_url}
+            alt={item.name}
+            draggable={false}
+            className="w-full h-[540px] md:h-full object-cover pointer-events-none"
+          />
 
-        <span
-          role="status"
-          className="absolute top-gutter-lg left-gutter-lg rounded-sm bg-primary text-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm tabular-nums"
-        >
-          {discountText}
-        </span>
+          <span
+            role="status"
+            className="absolute top-gutter-lg left-gutter-lg rounded-sm bg-primary text-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm tabular-nums"
+          >
+            {discountText}
+          </span>
+        </div>
 
         {interactive && Math.abs(dragX) > 18 && (
           <div
             style={{ opacity: Math.min(1, (Math.abs(dragX) - 18) / 60) }}
-            className={`absolute top-gutter-lg right-gutter-lg rounded-full px-gutter-md py-gutter-xs font-label text-label-md border ${
+            className={`absolute top-gutter-lg right-gutter-lg rounded-full px-gutter-md py-gutter-xs font-label text-label-md border z-20 ${
               dragX < 0
                 ? "bg-primary text-on-primary border-on-primary/30"
                 : "bg-secondary text-on-secondary border-on-secondary/30"
@@ -208,21 +210,33 @@ export function HeroTinderCarousel({ products }: { products: Product[] }) {
           </div>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 p-gutter-xl pb-section bg-inverse-surface text-inverse-on-surface flex flex-col gap-gutter-xs">
+        <div className="absolute inset-x-0 bottom-0 p-gutter-xl pb-section bg-inverse-surface text-inverse-on-surface flex flex-col gap-gutter-xs md:static md:col-span-5 md:justify-center md:p-10 lg:p-12 md:pb-14 lg:pb-14 md:gap-gutter-md">
           <span className="font-label text-label-sm uppercase tracking-wider text-inverse-primary">
             {item.category} · {formatSizesLabel(item.sizes)}
           </span>
-          <h2 className="font-display text-display-lg-mobile text-inverse-on-surface text-balance">
+          <h2 className="font-display text-display-lg-mobile lg:text-display-lg text-inverse-on-surface text-balance">
             {item.name}
           </h2>
+          <p className="hidden md:block font-body text-body-md text-inverse-on-surface/80 text-pretty line-clamp-3">
+            {item.description}
+          </p>
           <div className="flex items-baseline gap-gutter-sm mt-gutter-xs">
-            <span className="font-headline text-headline-md text-inverse-on-surface tabular-nums">
+            <span className="font-headline text-headline-md lg:text-headline-lg text-inverse-on-surface tabular-nums">
               {formatINR(item.price)}
             </span>
             <span className="font-body text-body-md text-inverse-on-surface/80 line-through tabular-nums">
               {formatINR(item.original_price)}
             </span>
           </div>
+          <span className="hidden md:inline-flex items-center gap-gutter-xs self-start mt-gutter-sm rounded-full bg-primary text-on-primary px-gutter-lg py-gutter-sm font-label text-label-md">
+            <span>View Product</span>
+            <span
+              className="material-symbols-outlined text-title-sm"
+              aria-hidden="true"
+            >
+              arrow_forward
+            </span>
+          </span>
         </div>
       </div>
     );
@@ -232,7 +246,7 @@ export function HeroTinderCarousel({ products }: { products: Product[] }) {
     <section
       aria-label="Featured randomized products"
       aria-roledescription="carousel"
-      className="relative w-full min-h-[540px] bg-surface-container-low overflow-hidden touch-pan-y"
+      className="relative w-full md:w-auto min-h-[540px] md:min-h-[480px] lg:min-h-[520px] md:mx-8 md:rounded-xl md:border md:border-outline-variant/60 bg-surface-container-low overflow-hidden touch-pan-y"
     >
       <div
         id="hero-track"
@@ -241,7 +255,7 @@ export function HeroTinderCarousel({ products }: { products: Product[] }) {
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
-        className="relative w-full min-h-[540px]"
+        className="relative w-full min-h-[540px] md:min-h-[480px] lg:min-h-[520px]"
       >
         {/* Underlying Tinder stack card revealed during drag or exit */}
         {(isDragging || exitingSlide) &&
@@ -313,7 +327,7 @@ export function HeroTinderCarousel({ products }: { products: Product[] }) {
         type="button"
         onClick={() => goToSlide(heroIndex - 1, "prev")}
         aria-label="Previous featured product"
-        className="absolute left-gutter-md top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center border border-outline-variant transition-transform duration-state-change active:scale-90 cursor-pointer"
+        className="absolute left-gutter-md md:left-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 md:w-11 md:h-11 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center border border-outline-variant md:shadow-md transition-transform duration-state-change active:scale-90 cursor-pointer"
       >
         <span
           className="material-symbols-outlined text-title-md"
@@ -326,7 +340,7 @@ export function HeroTinderCarousel({ products }: { products: Product[] }) {
         type="button"
         onClick={() => goToSlide(heroIndex + 1, "next")}
         aria-label="Next featured product"
-        className="absolute right-gutter-md top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center border border-outline-variant transition-transform duration-state-change active:scale-90 cursor-pointer"
+        className="absolute right-gutter-md md:right-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 md:w-11 md:h-11 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center border border-outline-variant md:shadow-md transition-transform duration-state-change active:scale-90 cursor-pointer"
       >
         <span
           className="material-symbols-outlined text-title-md"

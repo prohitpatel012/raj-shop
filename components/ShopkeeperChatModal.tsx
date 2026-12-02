@@ -109,12 +109,12 @@ function ShopkeeperChatInner({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-on-surface/50 flex items-end justify-center p-page-margin"
+      className="fixed inset-0 z-50 bg-on-surface/50 flex items-end md:items-center justify-center p-page-margin md:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="shopkeeper-title"
     >
-      <div className="animate-sheet-up w-full max-w-[358px] rounded-lg bg-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-lg border border-outline-variant max-h-[85vh]">
+      <div className="animate-sheet-up w-full max-w-[358px] md:max-w-lg rounded-lg md:rounded-xl bg-surface-container-lowest p-gutter-xl md:p-8 flex flex-col gap-gutter-lg border border-outline-variant max-h-[85vh] md:shadow-2xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-gutter-sm">
             <span

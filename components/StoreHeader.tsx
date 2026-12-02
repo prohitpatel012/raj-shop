@@ -11,7 +11,7 @@ export function StoreHeader({ isAdminPage = false }: { isAdminPage?: boolean }) 
   const { dbUser } = useDbUser();
 
   return (
-    <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+    <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin md:px-8 py-gutter-md flex items-center justify-between gap-gutter-sm">
       <Link
         href="/"
         className="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm"

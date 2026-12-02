@@ -94,9 +94,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const savings = Math.max(0, product.original_price - product.price);
 
   return (
-    <div className="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col relative">
+    <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative">
       {/* Contextual Header: Back + Title + Wishlist */}
-      <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin md:px-8 py-gutter-md flex items-center justify-between gap-gutter-sm">
         <Link
           href="/"
           aria-label="Back to shop"
@@ -132,13 +132,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
         </button>
       </header>
 
-      <main className="flex-1 flex flex-col gap-gutter-lg pb-section">
+      <main className="flex-1 flex flex-col gap-gutter-lg pb-section lg:grid lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-8 lg:items-start">
         {/* Product Hero Image with Discount Badge */}
         <section
           aria-label="Product image"
-          className="relative w-full bg-surface-container-low"
+          className="relative w-full bg-surface-container-low lg:col-span-6 lg:sticky lg:top-24 lg:rounded-xl lg:overflow-hidden lg:border lg:border-outline-variant/60"
         >
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-container-low">
+          <div className="relative aspect-[4/5] lg:aspect-square w-full overflow-hidden bg-surface-container-low">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={activeImage}
@@ -184,7 +184,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         {/* Core Product Info */}
         <section
           aria-label="Product details"
-          className="px-page-margin flex flex-col gap-gutter-lg"
+          className="px-page-margin lg:px-0 flex flex-col gap-gutter-lg lg:col-span-6"
         >
           <div className="flex flex-col gap-gutter-xs">
             <div className="flex items-center justify-between gap-gutter-sm">
@@ -196,7 +196,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </span>
             </div>
 
-            <h1 className="font-display text-display-lg-mobile text-on-surface text-balance mt-gutter-xs">
+            <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance mt-gutter-xs">
               {product.name}
             </h1>
 

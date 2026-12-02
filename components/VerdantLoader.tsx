@@ -31,7 +31,7 @@ export function VerdantLoader({
     <div
       role="status"
       aria-live="polite"
-      className="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col items-center justify-center px-page-margin gap-gutter-xl"
+      className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl xl:max-w-7xl mx-auto bg-surface flex flex-col items-center justify-center px-page-margin md:px-8 gap-gutter-xl"
     >
       {/* Branded Orbit + Leaf Emblem */}
       <div className="relative flex items-center justify-center w-20 h-20">
@@ -71,10 +71,10 @@ export function VerdantLoader({
       </div>
 
       {/* Subtle Bento Preview Shimmer */}
-      <div className="w-full grid grid-cols-2 gap-gutter-md opacity-70">
-        <div className="col-span-2 h-28 rounded-md bg-surface-container-low border border-outline-variant/40 animate-pulse" />
-        <div className="h-32 rounded-md bg-surface-container-low border border-outline-variant/40 animate-pulse" />
-        <div className="h-32 rounded-md bg-surface-container-low border border-outline-variant/40 animate-pulse" />
+      <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-gutter-md opacity-70">
+        <div className="col-span-2 h-28 md:h-40 rounded-md bg-surface-container-low border border-outline-variant/40 animate-pulse" />
+        <div className="h-32 md:h-40 rounded-md bg-surface-container-low border border-outline-variant/40 animate-pulse" />
+        <div className="h-32 md:h-40 rounded-md bg-surface-container-low border border-outline-variant/40 animate-pulse" />
       </div>
     </div>
   );

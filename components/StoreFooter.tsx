@@ -17,40 +17,42 @@ export function StoreFooter({
   ];
 
   return (
-    <footer className="bg-surface-container-low border-t border-outline-variant px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
-      <div className="flex items-center justify-between gap-gutter-md">
-        <div className="flex items-center gap-gutter-sm">
-          <BrandLogo size="sm" />
-          <span className="font-headline text-title-sm text-on-surface">
-            Verdant Step
+    <footer className="bg-surface-container-low border-t border-outline-variant px-page-margin md:px-8 py-gutter-xl flex flex-col gap-gutter-lg">
+      <div className="flex flex-col gap-gutter-lg md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center justify-between md:justify-start gap-gutter-md">
+          <div className="flex items-center gap-gutter-sm">
+            <BrandLogo size="sm" />
+            <span className="font-headline text-title-sm text-on-surface">
+              Verdant Step
+            </span>
+          </div>
+          <span className="font-body text-body-sm text-on-surface-variant">
+            Lighter steps daily.
           </span>
         </div>
-        <span className="font-body text-body-sm text-on-surface-variant">
-          Lighter steps daily.
-        </span>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-gutter-lg">
-        {categories.map((cat) =>
-          onSelectCategory ? (
-            <button
-              key={cat.value}
-              type="button"
-              onClick={() => onSelectCategory(cat.value)}
-              className="font-label text-label-md text-on-surface-variant hover:text-primary cursor-pointer"
-            >
-              {cat.label}
-            </button>
-          ) : (
-            <Link
-              key={cat.value}
-              href={cat.value === "all" ? "/" : `/?category=${cat.value}`}
-              className="font-label text-label-md text-on-surface-variant hover:text-primary"
-            >
-              {cat.label}
-            </Link>
-          )
-        )}
+        <div className="flex flex-wrap items-center gap-gutter-lg md:gap-gutter-xl">
+          {categories.map((cat) =>
+            onSelectCategory ? (
+              <button
+                key={cat.value}
+                type="button"
+                onClick={() => onSelectCategory(cat.value)}
+                className="font-label text-label-md text-on-surface-variant hover:text-primary cursor-pointer"
+              >
+                {cat.label}
+              </button>
+            ) : (
+              <Link
+                key={cat.value}
+                href={cat.value === "all" ? "/" : `/?category=${cat.value}`}
+                className="font-label text-label-md text-on-surface-variant hover:text-primary"
+              >
+                {cat.label}
+              </Link>
+            )
+          )}
+        </div>
       </div>
 
       <div className="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-sm">

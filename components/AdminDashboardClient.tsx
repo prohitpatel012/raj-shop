@@ -185,10 +185,10 @@ export function AdminDashboardClient({
 
   if (effectiveAuthStatus === "unauthenticated") {
     return (
-      <div className="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col relative">
+      <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative">
         <StoreHeader isAdminPage />
-        <main className="flex-1 px-page-margin py-section flex flex-col items-center justify-center gap-gutter-lg text-center">
-          <div className="w-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+        <main className="flex-1 px-page-margin md:px-8 py-section flex flex-col items-center justify-center gap-gutter-lg text-center">
+          <div className="w-full max-w-md rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
             <h1 className="font-headline text-headline-md text-on-surface">
               Admin Sign In
             </h1>
@@ -218,10 +218,10 @@ export function AdminDashboardClient({
 
   if (effectiveAuthStatus === "forbidden") {
     return (
-      <div className="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col relative">
+      <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative">
         <StoreHeader isAdminPage />
-        <main className="flex-1 px-page-margin py-section flex flex-col items-center justify-center gap-gutter-lg text-center">
-          <div className="w-full rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+        <main className="flex-1 px-page-margin md:px-8 py-section flex flex-col items-center justify-center gap-gutter-lg text-center">
+          <div className="w-full max-w-md rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
             <span className="inline-flex self-center rounded-full bg-error-container text-on-error-container px-gutter-md py-gutter-xs font-label text-label-sm">
               Admin Access Only
             </span>
@@ -287,10 +287,10 @@ export function AdminDashboardClient({
   };
 
   return (
-    <div className="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col relative pb-20">
+    <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative pb-20 md:pb-12">
       <StoreHeader isAdminPage />
 
-      <main className="flex-1 flex flex-col gap-section px-page-margin py-gutter-lg">
+      <main className="flex-1 flex flex-col gap-section px-page-margin md:px-8 py-gutter-lg">
         {/* Summary Section */}
         <section
           ref={summaryRef}
@@ -299,15 +299,33 @@ export function AdminDashboardClient({
           className="flex flex-col gap-gutter-md"
         >
           <div className="flex items-baseline justify-between">
-            <h1 className="font-headline text-headline-md text-on-surface">
+            <h1 className="font-headline text-headline-md md:text-headline-lg text-on-surface">
               Summary
             </h1>
-            <span className="font-body text-body-sm text-on-surface-variant">
-              Live store catalog
-            </span>
+            <div className="flex items-center gap-gutter-md">
+              <span className="font-body text-body-sm text-on-surface-variant">
+                Live store catalog
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditTarget(null);
+                  setCreateOpen(true);
+                }}
+                className="hidden md:inline-flex items-center justify-center gap-gutter-xs rounded-full bg-primary text-on-primary py-gutter-xs px-gutter-lg font-label text-label-md transition-transform duration-state-change hover:bg-primary-container active:scale-95 cursor-pointer"
+              >
+                <span
+                  className="material-symbols-outlined text-title-sm"
+                  aria-hidden="true"
+                >
+                  add
+                </span>
+                <span>Create New</span>
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-gutter-sm">
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-gutter-sm md:gap-gutter-md">
             <div className="rounded-md bg-surface-container-lowest border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-xs">
               <span className="font-body text-body-sm text-on-surface-variant">
                 Products
@@ -391,52 +409,113 @@ export function AdminDashboardClient({
 
           <div className="flex flex-col gap-gutter-md">
             {activeTab === "products" ? (
-              catalog.products.map((p) => {
-                const discountText = p.discount.startsWith("-")
-                  ? p.discount
-                  : `-${p.discount}`;
-                return (
-                  <article
-                    key={p.id}
-                    className="rounded-md bg-surface-container-lowest border border-outline-variant/60 p-gutter-md flex gap-gutter-md"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={p.thumbnail_url}
-                      alt={p.name}
-                      className="w-20 h-24 rounded-sm object-cover shrink-0 bg-surface-container-low"
-                    />
-                    <div className="flex-1 flex flex-col gap-gutter-xs min-w-0">
+              <div className="flex flex-col gap-gutter-md md:grid md:grid-cols-2 lg:grid-cols-3">
+                {catalog.products.map((p) => {
+                  const discountText = p.discount.startsWith("-")
+                    ? p.discount
+                    : `-${p.discount}`;
+                  return (
+                    <article
+                      key={p.id}
+                      className="rounded-md bg-surface-container-lowest border border-outline-variant/60 p-gutter-md flex gap-gutter-md"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={p.thumbnail_url}
+                        alt={p.name}
+                        className="w-20 h-24 rounded-sm object-cover shrink-0 bg-surface-container-low"
+                      />
+                      <div className="flex-1 flex flex-col gap-gutter-xs min-w-0">
+                        <div className="flex items-center justify-between gap-gutter-xs">
+                          <span className="font-label text-label-sm text-on-surface-variant truncate">
+                            {p.sku} · {p.brand}
+                          </span>
+                          <div className="flex items-center gap-gutter-xs shrink-0">
+                            <span className="rounded-sm bg-primary text-on-primary px-gutter-xs py-gutter-xs font-label text-label-sm tabular-nums">
+                              {discountText}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditTarget({ type: "product", item: p });
+                                setCreateOpen(true);
+                              }}
+                              aria-label={`Edit ${p.name}`}
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-primary cursor-pointer"
+                            >
+                              <span
+                                className="material-symbols-outlined text-title-sm"
+                                aria-hidden="true"
+                              >
+                                edit
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleDelete("products", p.id, p.name)
+                              }
+                              aria-label={`Delete ${p.name}`}
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-error-container hover:text-error cursor-pointer"
+                            >
+                              <span
+                                className="material-symbols-outlined text-title-sm"
+                                aria-hidden="true"
+                              >
+                                delete
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                        <h3 className="font-title text-title-sm text-on-surface">
+                          {p.name}
+                        </h3>
+                        <p className="font-body text-body-sm text-on-surface-variant">
+                          {p.category} · {p.subcategory} · Sizes:{" "}
+                          {p.sizes.join(", ")}
+                        </p>
+                        <p className="font-body text-body-sm text-on-surface-variant">
+                          Colours: {p.colours.join(", ")}
+                        </p>
+                        <div className="flex items-center justify-between pt-gutter-xs">
+                          <span className="font-title text-title-sm text-on-surface tabular-nums">
+                            {formatINR(p.price)}
+                          </span>
+                          <span className="font-body text-body-sm text-secondary">
+                            {p.image_urls.length} images
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : activeTab === "chats" ? (
+              messages.length === 0 ? (
+                <p className="font-body text-body-sm text-on-surface-variant py-gutter-md">
+                  No shopkeeper inquiries yet.
+                </p>
+              ) : (
+                <div className="flex flex-col gap-gutter-md md:grid md:grid-cols-2">
+                  {messages.map((m) => (
+                    <article
+                      key={m.id}
+                      className="rounded-md bg-surface-container-lowest border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm"
+                    >
                       <div className="flex items-center justify-between gap-gutter-xs">
-                        <span className="font-label text-label-sm text-on-surface-variant truncate">
-                          {p.sku} · {p.brand}
+                        <span className="font-title text-title-sm text-on-surface">
+                          {m.customer_name ?? m.customer_email ?? m.clerk_id}
                         </span>
-                        <div className="flex items-center gap-gutter-xs shrink-0">
-                          <span className="rounded-sm bg-primary text-on-primary px-gutter-xs py-gutter-xs font-label text-label-sm tabular-nums">
-                            {discountText}
+                        <div className="flex items-center gap-gutter-xs">
+                          <span className="rounded-sm bg-secondary-container text-on-secondary-container px-gutter-xs py-0.5 font-label text-label-sm">
+                            {m.sender_role}
                           </span>
                           <button
                             type="button"
-                            onClick={() => {
-                              setEditTarget({ type: "product", item: p });
-                              setCreateOpen(true);
-                            }}
-                            aria-label={`Edit ${p.name}`}
-                            className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-primary cursor-pointer"
-                          >
-                            <span
-                              className="material-symbols-outlined text-title-sm"
-                              aria-hidden="true"
-                            >
-                              edit
-                            </span>
-                          </button>
-                          <button
-                            type="button"
                             onClick={() =>
-                              void handleDelete("products", p.id, p.name)
+                              void handleDelete("chats", m.id, "inquiry")
                             }
-                            aria-label={`Delete ${p.name}`}
+                            aria-label="Delete inquiry"
                             className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-error-container hover:text-error cursor-pointer"
                           >
                             <span
@@ -448,101 +527,44 @@ export function AdminDashboardClient({
                           </button>
                         </div>
                       </div>
-                      <h3 className="font-title text-title-sm text-on-surface">
-                        {p.name}
-                      </h3>
-                      <p className="font-body text-body-sm text-on-surface-variant">
-                        {p.category} · {p.subcategory} · Sizes:{" "}
-                        {p.sizes.join(", ")}
+                      {m.product_title && (
+                        <span className="font-label text-label-sm text-primary">
+                          {m.product_title}
+                          {m.selected_size ? ` · ${m.selected_size}` : ""}
+                        </span>
+                      )}
+                      <p className="font-body text-body-md text-on-surface">
+                        {m.message}
                       </p>
-                      <p className="font-body text-body-sm text-on-surface-variant">
-                        Colours: {p.colours.join(", ")}
-                      </p>
-                      <div className="flex items-center justify-between pt-gutter-xs">
-                        <span className="font-title text-title-sm text-on-surface tabular-nums">
-                          {formatINR(p.price)}
-                        </span>
-                        <span className="font-body text-body-sm text-secondary">
-                          {p.image_urls.length} images
-                        </span>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })
-            ) : activeTab === "chats" ? (
-              messages.length === 0 ? (
-                <p className="font-body text-body-sm text-on-surface-variant py-gutter-md">
-                  No shopkeeper inquiries yet.
-                </p>
-              ) : (
-                messages.map((m) => (
-                  <article
-                    key={m.id}
-                    className="rounded-md bg-surface-container-lowest border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm"
-                  >
-                    <div className="flex items-center justify-between gap-gutter-xs">
-                      <span className="font-title text-title-sm text-on-surface">
-                        {m.customer_name ?? m.customer_email ?? m.clerk_id}
-                      </span>
-                      <div className="flex items-center gap-gutter-xs">
-                        <span className="rounded-sm bg-secondary-container text-on-secondary-container px-gutter-xs py-0.5 font-label text-label-sm">
-                          {m.sender_role}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void handleDelete("chats", m.id, "inquiry")
-                          }
-                          aria-label="Delete inquiry"
-                          className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-error-container hover:text-error cursor-pointer"
-                        >
-                          <span
-                            className="material-symbols-outlined text-title-sm"
-                            aria-hidden="true"
+                      {m.sender_role === "customer" && (
+                        <div className="flex items-center gap-gutter-xs pt-gutter-xs">
+                          <input
+                            type="text"
+                            value={replyDrafts[m.clerk_id] ?? ""}
+                            onChange={(e) =>
+                              setReplyDrafts((prev) => ({
+                                ...prev,
+                                [m.clerk_id]: e.target.value,
+                              }))
+                            }
+                            placeholder="Reply as shopkeeper..."
+                            className="flex-1 min-w-0 rounded-md border border-outline-variant bg-surface px-gutter-sm py-gutter-xs font-body text-body-sm text-on-surface"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handleSendReply(m)}
+                            className="rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs font-label text-label-sm cursor-pointer"
                           >
-                            delete
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                    {m.product_title && (
-                      <span className="font-label text-label-sm text-primary">
-                        {m.product_title}
-                        {m.selected_size ? ` · ${m.selected_size}` : ""}
-                      </span>
-                    )}
-                    <p className="font-body text-body-md text-on-surface">
-                      {m.message}
-                    </p>
-                    {m.sender_role === "customer" && (
-                      <div className="flex items-center gap-gutter-xs pt-gutter-xs">
-                        <input
-                          type="text"
-                          value={replyDrafts[m.clerk_id] ?? ""}
-                          onChange={(e) =>
-                            setReplyDrafts((prev) => ({
-                              ...prev,
-                              [m.clerk_id]: e.target.value,
-                            }))
-                          }
-                          placeholder="Reply as shopkeeper..."
-                          className="flex-1 min-w-0 rounded-md border border-outline-variant bg-surface px-gutter-sm py-gutter-xs font-body text-body-sm text-on-surface"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => void handleSendReply(m)}
-                          className="rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs font-label text-label-sm cursor-pointer"
-                        >
-                          Reply
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                ))
+                            Reply
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
               )
             ) : activeTab === "categories" ? (
-              <div className="flex flex-col gap-gutter-sm">
+              <div className="flex flex-col gap-gutter-sm md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-gutter-md">
                 {catalog.categories.map((cat) => (
                   <div
                     key={cat.id}
@@ -667,10 +689,10 @@ export function AdminDashboardClient({
         </section>
       </main>
 
-      {/* Bottom Sticky Admin Bar: Summary + Create (+) */}
+      {/* Bottom Sticky Admin Bar on Phone: Summary + Create (+) */}
       <nav
         aria-label="Admin actions"
-        className="fixed bottom-0 inset-x-0 z-30 max-w-[390px] mx-auto bg-surface border-t border-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-md"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 max-w-[390px] mx-auto bg-surface border-t border-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-md"
       >
         <button
           type="button"

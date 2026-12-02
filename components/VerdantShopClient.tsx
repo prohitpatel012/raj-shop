@@ -203,16 +203,16 @@ export function VerdantShopClient({
       : `${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)} Collection`;
 
   return (
-    <div className="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col relative">
+    <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl xl:max-w-7xl mx-auto bg-surface flex flex-col relative">
       <StoreHeader />
 
       <main id="top" className="flex-1 flex flex-col">
         {/* 3 Category Menu Buttons: Mens, Womens, Children */}
         <nav
           aria-label="Shop categories"
-          className="px-page-margin py-gutter-md bg-surface"
+          className="px-page-margin md:px-8 py-gutter-md md:py-gutter-lg bg-surface"
         >
-          <div className="grid grid-cols-3 gap-gutter-md">
+          <div className="grid grid-cols-3 md:max-w-2xl md:mx-auto gap-gutter-md md:gap-gutter-lg">
             {menuCategories.map((cat) => {
               const isSelected = activeCategory === cat.slug;
               return (
@@ -221,13 +221,13 @@ export function VerdantShopClient({
                   type="button"
                   onClick={() => handleSelectCategory(cat.slug)}
                   aria-pressed={isSelected}
-                  className={`category-btn group flex flex-col items-center gap-gutter-xs p-gutter-sm rounded-md border transition-transform duration-state-change ease-state-change hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer ${
+                  className={`category-btn group flex flex-col md:flex-row md:justify-center items-center gap-gutter-xs md:gap-gutter-md p-gutter-sm md:px-gutter-lg md:py-gutter-md rounded-md md:rounded-full border transition-transform duration-state-change ease-state-change hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer ${
                     isSelected
                       ? "border-primary bg-surface-variant"
                       : "border-outline-variant bg-surface-container-lowest"
                   }`}
                 >
-                  <span className="w-14 h-14 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant transition-transform duration-state-change group-hover:scale-105">
+                  <span className="w-14 h-14 md:w-10 md:h-10 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant transition-transform duration-state-change group-hover:scale-105 shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={cat.image}
@@ -250,14 +250,14 @@ export function VerdantShopClient({
         {/* Bento Grid Product Collection */}
         <section
           aria-label="Product catalog"
-          className="px-page-margin py-section flex flex-col gap-gutter-lg"
+          className="px-page-margin md:px-8 py-section flex flex-col gap-gutter-lg"
         >
           <div className="flex items-baseline justify-between gap-gutter-sm">
             <div className="flex flex-col gap-gutter-xs">
               <h1
                 ref={catalogHeadingRef}
                 id="catalog-heading"
-                className="font-headline text-headline-md text-on-surface"
+                className="font-headline text-headline-md md:text-headline-lg text-on-surface"
               >
                 {headingLabel}
               </h1>
@@ -279,7 +279,7 @@ export function VerdantShopClient({
 
           <div
             id="bento-grid"
-            className="grid grid-cols-2 gap-gutter-md items-stretch"
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-gutter-md md:gap-gutter-lg lg:gap-gutter-xl items-stretch"
           >
             {shownProducts.map((item, idx) => {
               const isWideBento =
@@ -302,9 +302,9 @@ export function VerdantShopClient({
                     }
                     className={`${
                       animateCards ? "animate-filter-in " : ""
-                    }col-span-2 rounded-md bg-surface-container-lowest border border-outline-variant/60 overflow-hidden grid grid-cols-2 items-stretch`}
+                    }col-span-2 rounded-md bg-surface-container-lowest border border-outline-variant/60 overflow-hidden grid grid-cols-2 items-stretch md:hover:shadow-md md:transition-shadow`}
                   >
-                    <div className="relative bg-surface-container-low overflow-hidden min-h-[180px]">
+                    <div className="relative bg-surface-container-low overflow-hidden min-h-[180px] md:min-h-[260px]">
                       <Link
                         href={`/products/${item.slug}`}
                         className="block w-full h-full"
@@ -391,7 +391,7 @@ export function VerdantShopClient({
                   }
                   className={`${
                     animateCards ? "animate-filter-in " : ""
-                  }col-span-1 rounded-md bg-surface-container-lowest border border-outline-variant/60 overflow-hidden flex flex-col justify-between`}
+                  }col-span-1 rounded-md bg-surface-container-lowest border border-outline-variant/60 overflow-hidden flex flex-col justify-between md:hover:shadow-md md:transition-shadow`}
                 >
                   <div>
                     <div className="relative aspect-square bg-surface-container-low overflow-hidden">

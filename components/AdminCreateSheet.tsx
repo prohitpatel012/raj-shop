@@ -265,14 +265,14 @@ export function AdminCreateSheet({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-on-surface/40 flex items-end justify-center"
+      className="fixed inset-0 z-50 bg-on-surface/40 flex items-end md:items-center justify-center md:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Create catalog item"
     >
-      <section className="animate-sheet-up w-full max-w-[390px] max-h-[92vh] overflow-y-auto rounded-t-xl bg-surface-container-lowest px-gutter-xl pt-gutter-md pb-section flex flex-col gap-gutter-lg border-t border-outline-variant">
+      <section className="animate-sheet-up w-full max-w-[390px] md:max-w-xl max-h-[92vh] md:max-h-[88vh] overflow-y-auto rounded-t-xl md:rounded-xl bg-surface-container-lowest px-gutter-xl md:px-8 pt-gutter-md pb-section flex flex-col gap-gutter-lg border-t md:border border-outline-variant md:shadow-2xl">
         {/* Drag Handle */}
-        <div className="w-10 h-1 rounded-full bg-outline-variant mx-auto shrink-0" />
+        <div className="w-10 h-1 rounded-full bg-outline-variant mx-auto shrink-0 md:hidden" />
 
         {/* Sheet Header */}
         <div className="flex items-center justify-between gap-gutter-sm">
