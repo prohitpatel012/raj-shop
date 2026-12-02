@@ -1,0 +1,688 @@
+"use client";
+
+import React, { useState } from "react";
+import type {
+  CatalogData,
+  CategoryItem,
+  NamedOption,
+  Product,
+} from "@/lib/types";
+
+export type CreateEntityType =
+  | "product"
+  | "category"
+  | "subcategory"
+  | "brand"
+  | "size"
+  | "colour";
+
+export type AdminEditTarget =
+  | { type: "product"; item: Product }
+  | { type: "category"; item: CategoryItem }
+  | {
+      type: "subcategory" | "brand" | "size" | "colour";
+      item: NamedOption;
+    };
+
+const CREATE_OPTIONS: {
+  type: CreateEntityType;
+  icon: string;
+  label: string;
+}[] = [
+  { type: "product", icon: "inventory_2", label: "Product" },
+  { type: "category", icon: "category", label: "Category" },
+  { type: "subcategory", icon: "account_tree", label: "Sub Cat." },
+  { type: "brand", icon: "verified", label: "Brand" },
+  { type: "size", icon: "straighten", label: "Size" },
+  { type: "colour", icon: "palette", label: "Colour" },
+];
+
+export function AdminCreateSheet({
+  open,
+  catalog,
+  initialType = "product",
+  editTarget = null,
+  onClose,
+  onSaved,
+}: {
+  open: boolean;
+  catalog: CatalogData;
+  initialType?: CreateEntityType;
+  editTarget?: AdminEditTarget | null;
+  onClose: () => void;
+  onSaved: (createdType: CreateEntityType) => Promise<void> | void;
+}) {
+  const isEditing = Boolean(editTarget);
+  const editingProduct =
+    editTarget?.type === "product" ? editTarget.item : null;
+  const editingCategory =
+    editTarget?.type === "category" ? editTarget.item : null;
+
+  const [ctype, setCtype] = useState<CreateEntityType>(
+    editTarget ? editTarget.type : initialType
+  );
+
+  // Product fields
+  const [name, setName] = useState(editingProduct?.name ?? "");
+  const [category, setCategory] = useState(
+    editingProduct?.category ?? catalog.categories[0]?.name ?? "Mens"
+  );
+  const [subcategory, setSubcategory] = useState(
+    editingProduct?.subcategory ?? catalog.subcategories[0]?.name ?? "Shoes"
+  );
+  const [brand, setBrand] = useState(
+    editingProduct?.brand ?? catalog.brands[0]?.name ?? "Puma"
+  );
+  const [sizes, setSizes] = useState(
+    editingProduct ? editingProduct.sizes.join(", ") : "7, 8, 9"
+  );
+  const [price, setPrice] = useState(
+    editingProduct ? String(editingProduct.price) : ""
+  );
+  const [discount, setDiscount] = useState(
+    editingProduct?.discount ?? "10%"
+  );
+  const [colours, setColours] = useState(
+    editingProduct ? editingProduct.colours.join(", ") : "Red, Blue"
+  );
+  const [description, setDescription] = useState(
+    editingProduct?.description ?? ""
+  );
+  const [thumbnailUrl, setThumbnailUrl] = useState(
+    editingProduct?.thumbnail_url ?? ""
+  );
+  const [imageUrls, setImageUrls] = useState(
+    editingProduct ? editingProduct.image_urls.join(", ") : ""
+  );
+  const [featured, setFeatured] = useState(editingProduct?.featured ?? false);
+
+  // Single-entity fields
+  const [singleValue, setSingleValue] = useState(
+    editTarget && editTarget.type !== "product" ? editTarget.item.name : ""
+  );
+  const [categoryImageUrl, setCategoryImageUrl] = useState(
+    editingCategory?.image_url ?? ""
+  );
+
+  // Upload & submit states
+  const [uploadingThumb, setUploadingThumb] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  const uploadFiles = async (
+    files: FileList | null,
+    mode: "thumb" | "gallery" | "category"
+  ) => {
+    if (!files || files.length === 0) return;
+    setError(null);
+    if (mode === "gallery") {
+      setUploadingGallery(true);
+    } else {
+      setUploadingThumb(true);
+    }
+
+    try {
+      const formData = new FormData();
+      Array.from(files).forEach((f) => formData.append("files", f));
+      formData.append(
+        "folder",
+        mode === "category"
+          ? "/verdant-step/categories"
+          : "/verdant-step/products"
+      );
+
+      const res = await fetch("/api/imagekit/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await res.json()) as {
+        files?: { url: string }[];
+        error?: string;
+      };
+
+      if (!res.ok || !data.files) {
+        setError(data.error ?? "ImageKit upload failed");
+        return;
+      }
+
+      const urls = data.files.map((f) => f.url);
+      if (mode === "thumb" && urls[0]) {
+        setThumbnailUrl(urls[0]);
+      } else if (mode === "category" && urls[0]) {
+        setCategoryImageUrl(urls[0]);
+      } else if (mode === "gallery") {
+        setImageUrls((prev) => {
+          const existing = prev
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          return [...existing, ...urls].join(", ");
+        });
+      }
+    } catch {
+      setError("Network error while uploading to ImageKit");
+    } finally {
+      setUploadingThumb(false);
+      setUploadingGallery(false);
+    }
+  };
+
+  const resetForm = () => {
+    setName("");
+    setPrice("");
+    setDescription("");
+    setThumbnailUrl("");
+    setImageUrls("");
+    setSingleValue("");
+    setCategoryImageUrl("");
+    setFeatured(false);
+    setError(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (saving || uploadingThumb || uploadingGallery) return;
+    setSaving(true);
+    setError(null);
+
+    try {
+      const payload =
+        ctype === "product"
+          ? {
+              ...(editTarget ? { id: editTarget.item.id } : {}),
+              type: "product",
+              name: name.trim(),
+              category,
+              subcategory,
+              brand,
+              sizes,
+              price: Number(price) || 999,
+              discount: discount.trim() || "10%",
+              colours,
+              description: description.trim(),
+              thumbnailUrl: thumbnailUrl.trim(),
+              imageUrls,
+              featured,
+            }
+          : {
+              ...(editTarget ? { id: editTarget.item.id } : {}),
+              type: ctype,
+              name: singleValue.trim(),
+              imageUrl:
+                ctype === "category" ? categoryImageUrl.trim() : undefined,
+            };
+
+      const res = await fetch("/api/admin/catalog", {
+        method: editTarget ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setError(data.error ?? "Failed to save item");
+        return;
+      }
+
+      resetForm();
+      await onSaved(ctype);
+    } catch {
+      setError("Network error while saving item");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const singleFieldMeta: Record<
+    Exclude<CreateEntityType, "product">,
+    { label: string; placeholder: string }
+  > = {
+    category: {
+      label: "Category Name",
+      placeholder: "e.g. Mens, Womens, Children",
+    },
+    subcategory: {
+      label: "Sub Category Name",
+      placeholder: "e.g. Shoes, Cloths",
+    },
+    brand: {
+      label: "Brand Name",
+      placeholder: "e.g. Adidas, Puma, One8, Raymond",
+    },
+    size: { label: "Size Value", placeholder: "e.g. 7, 8, 9, 10" },
+    colour: { label: "Colour Name", placeholder: "e.g. Yellow, Red, Blue" },
+  };
+
+  const galleryPreviews = imageUrls
+    .split(",")
+    .map((u) => u.trim())
+    .filter(Boolean);
+
+  return (
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-on-surface/40 flex items-end justify-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Create catalog item"
+    >
+      <section className="animate-sheet-up w-full max-w-[390px] max-h-[92vh] overflow-y-auto rounded-t-xl bg-surface-container-lowest px-gutter-xl pt-gutter-md pb-section flex flex-col gap-gutter-lg border-t border-outline-variant">
+        {/* Drag Handle */}
+        <div className="w-10 h-1 rounded-full bg-outline-variant mx-auto shrink-0" />
+
+        {/* Sheet Header */}
+        <div className="flex items-center justify-between gap-gutter-sm">
+          <div className="flex flex-col gap-gutter-xs">
+            <h2 className="font-headline text-headline-md text-on-surface">
+              {isEditing
+                ? `Edit ${CREATE_OPTIONS.find((o) => o.type === ctype)?.label ?? "Item"}`
+                : "Create New"}
+            </h2>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              {isEditing
+                ? "Update details and save changes to PostgreSQL"
+                : "Choose what to add to your store"}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isEditing ? "Close edit sheet" : "Close create sheet"}
+            className="w-9 h-9 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center border border-outline-variant cursor-pointer"
+          >
+            <span
+              className="material-symbols-outlined text-title-sm"
+              aria-hidden="true"
+            >
+              close
+            </span>
+          </button>
+        </div>
+
+        {/* All 6 Creation Options Grid (shown when creating new item) */}
+        {!isEditing && (
+          <div className="grid grid-cols-3 gap-gutter-sm">
+            {CREATE_OPTIONS.map((opt) => {
+              const active = ctype === opt.type;
+              return (
+                <button
+                  key={opt.type}
+                  type="button"
+                  onClick={() => {
+                    setCtype(opt.type);
+                    setError(null);
+                  }}
+                  className={`rounded-md border px-gutter-sm py-gutter-sm flex flex-col items-center gap-gutter-xs cursor-pointer transition-colors ${
+                    active
+                      ? "border-primary bg-surface-variant text-primary"
+                      : "border-outline-variant bg-surface-container-lowest text-on-surface"
+                  }`}
+                >
+                  <span
+                    className="material-symbols-outlined text-title-md"
+                    aria-hidden="true"
+                  >
+                    {opt.icon}
+                  </span>
+                  <span className="font-label text-label-sm">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {error && (
+          <p className="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm font-body text-body-sm">
+            {error}
+          </p>
+        )}
+
+        {/* Dynamic Form */}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+          {ctype === "product" ? (
+            <div className="flex flex-col gap-gutter-md">
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-on-surface">
+                  Product Name
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Sand Suede Court"
+                  className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0"
+                />
+              </label>
+
+              <div className="grid grid-cols-2 gap-gutter-sm">
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">
+                    Category
+                  </span>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="rounded-md border border-outline-variant bg-surface px-gutter-sm py-gutter-sm font-body text-body-md text-on-surface"
+                  >
+                    {(catalog.categories.length > 0
+                      ? catalog.categories.map((c) => c.name)
+                      : ["Mens", "Womens", "Children"]
+                    ).map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">
+                    Sub Category
+                  </span>
+                  <select
+                    value={subcategory}
+                    onChange={(e) => setSubcategory(e.target.value)}
+                    className="rounded-md border border-outline-variant bg-surface px-gutter-sm py-gutter-sm font-body text-body-md text-on-surface"
+                  >
+                    {(catalog.subcategories.length > 0
+                      ? catalog.subcategories.map((s) => s.name)
+                      : ["Shoes", "Cloths"]
+                    ).map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-2 gap-gutter-sm">
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">
+                    Brand
+                  </span>
+                  <select
+                    value={brand}
+                    onChange={(e) => setBrand(e.target.value)}
+                    className="rounded-md border border-outline-variant bg-surface px-gutter-sm py-gutter-sm font-body text-body-md text-on-surface"
+                  >
+                    {(catalog.brands.length > 0
+                      ? catalog.brands.map((b) => b.name)
+                      : ["Adidas", "Puma", "One8", "Raymond"]
+                    ).map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">
+                    Sizes
+                  </span>
+                  <input
+                    type="text"
+                    value={sizes}
+                    onChange={(e) => setSizes(e.target.value)}
+                    placeholder="7, 8, 9"
+                    className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-2 gap-gutter-sm">
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">
+                    Price (₹)
+                  </span>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="2499"
+                    className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">
+                    Discount
+                  </span>
+                  <input
+                    type="text"
+                    value={discount}
+                    onChange={(e) => setDiscount(e.target.value)}
+                    placeholder="10%"
+                    className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"
+                  />
+                </label>
+              </div>
+
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-on-surface">
+                  Colours
+                </span>
+                <input
+                  type="text"
+                  value={colours}
+                  onChange={(e) => setColours(e.target.value)}
+                  placeholder="Red, Blue"
+                  className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"
+                />
+              </label>
+
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-on-surface">
+                  Description
+                </span>
+                <textarea
+                  rows={2}
+                  required
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Soft brushed suede with natural gum outsole."
+                  className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"
+                />
+              </label>
+
+              {/* Thumbnail: ImageKit Picker + URL Input */}
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-on-surface">
+                  Thumbnail (ImageKit.io)
+                </span>
+                <div className="flex items-center gap-gutter-sm">
+                  <label className="shrink-0 inline-flex items-center gap-gutter-xs rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 transition-transform duration-state-change">
+                    <span
+                      className="material-symbols-outlined text-title-sm text-primary"
+                      aria-hidden="true"
+                    >
+                      add_photo_alternate
+                    </span>
+                    <span>{uploadingThumb ? "..." : "Pick"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingThumb}
+                      onChange={(e) => void uploadFiles(e.target.files, "thumb")}
+                      className="sr-only"
+                    />
+                  </label>
+                  <input
+                    type="url"
+                    value={thumbnailUrl}
+                    onChange={(e) => setThumbnailUrl(e.target.value)}
+                    placeholder="Or paste thumbnail URL"
+                    className="flex-1 min-w-0 rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0"
+                  />
+                </div>
+                {thumbnailUrl && (
+                  <div className="flex items-center gap-gutter-sm pt-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbnailUrl}
+                      alt="Thumbnail preview"
+                      className="w-10 h-10 rounded-sm object-cover border border-outline-variant"
+                    />
+                    <span className="font-body text-body-sm text-secondary truncate">
+                      Uploaded &amp; ready
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Product Images: Multi-ImageKit Picker + URL Input */}
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-on-surface">
+                  Product Images (ImageKit.io)
+                </span>
+                <div className="flex items-center gap-gutter-sm">
+                  <label className="shrink-0 inline-flex items-center gap-gutter-xs rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 transition-transform duration-state-change">
+                    <span
+                      className="material-symbols-outlined text-title-sm text-primary"
+                      aria-hidden="true"
+                    >
+                      collections
+                    </span>
+                    <span>{uploadingGallery ? "..." : "Pick"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={uploadingGallery}
+                      onChange={(e) =>
+                        void uploadFiles(e.target.files, "gallery")
+                      }
+                      className="sr-only"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={imageUrls}
+                    onChange={(e) => setImageUrls(e.target.value)}
+                    placeholder="Or paste image URLs (comma-separated)"
+                    className="flex-1 min-w-0 rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-0"
+                  />
+                </div>
+                {galleryPreviews.length > 0 && (
+                  <div className="flex items-center gap-gutter-xs flex-wrap pt-1">
+                    {galleryPreviews.map((url, idx) => (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        key={`${url}-${idx}`}
+                        src={url}
+                        alt={`Product upload ${idx + 1}`}
+                        className="w-10 h-10 rounded-sm object-cover border border-outline-variant"
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <label className="inline-flex items-center gap-gutter-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={featured}
+                  onChange={(e) => setFeatured(e.target.checked)}
+                  className="rounded border-outline-variant text-primary focus:ring-0"
+                />
+                <span className="font-label text-label-sm text-on-surface">
+                  Feature as wide Bento card in storefront
+                </span>
+              </label>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-gutter-md">
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-on-surface">
+                  {singleFieldMeta[ctype].label}
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={singleValue}
+                  onChange={(e) => setSingleValue(e.target.value)}
+                  placeholder={singleFieldMeta[ctype].placeholder}
+                  className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0"
+                />
+              </label>
+
+              {ctype === "category" && (
+                <div className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">
+                    Category Avatar (Optional ImageKit.io)
+                  </span>
+                  <div className="flex items-center gap-gutter-sm">
+                    <label className="shrink-0 inline-flex items-center gap-gutter-xs rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface cursor-pointer">
+                      <span
+                        className="material-symbols-outlined text-title-sm text-primary"
+                        aria-hidden="true"
+                      >
+                        add_photo_alternate
+                      </span>
+                      <span>{uploadingThumb ? "..." : "Pick"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingThumb}
+                        onChange={(e) =>
+                          void uploadFiles(e.target.files, "category")
+                        }
+                        className="sr-only"
+                      />
+                    </label>
+                    <input
+                      type="url"
+                      value={categoryImageUrl}
+                      onChange={(e) => setCategoryImageUrl(e.target.value)}
+                      placeholder="Or paste image URL"
+                      className="flex-1 min-w-0 rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface"
+                    />
+                  </div>
+                  {categoryImageUrl && (
+                    <div className="flex items-center gap-gutter-sm pt-1">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={categoryImageUrl}
+                        alt="Category avatar preview"
+                        className="w-10 h-10 rounded-full object-cover border border-outline-variant"
+                      />
+                      <span className="font-body text-body-sm text-secondary truncate">
+                        Category avatar ready
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={saving || uploadingThumb || uploadingGallery}
+            className="w-full rounded-full bg-primary text-on-primary py-gutter-md font-label text-label-lg hover:bg-primary-container active:scale-95 transition-transform duration-state-change disabled:opacity-60 cursor-pointer"
+          >
+            <span>
+              {saving
+                ? isEditing
+                  ? "Updating..."
+                  : "Saving..."
+                : uploadingThumb || uploadingGallery
+                  ? "Uploading Image..."
+                  : isEditing
+                    ? "Update Item"
+                    : "Save Item"}
+            </span>
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}
