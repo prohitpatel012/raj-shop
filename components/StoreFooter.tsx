@@ -21,9 +21,9 @@ export function StoreFooter({
       <div className="flex flex-col gap-gutter-lg md:flex-row md:items-center md:justify-between">
         <div className="flex items-center justify-between md:justify-start gap-gutter-md">
           <div className="flex items-center gap-gutter-sm">
-            <BrandLogo size="sm" />
+            {/* <BrandLogo size="sm" /> */}
             <span className="font-headline text-title-sm text-on-surface">
-              Verdant Step
+              RAJ SHOP
             </span>
           </div>
           <span className="font-body text-body-sm text-on-surface-variant">
@@ -56,11 +56,11 @@ export function StoreFooter({
       </div>
 
       <div className="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
-        <span className="font-body text-body-sm text-on-surface-variant">
+        {/* <span className="font-body text-body-sm text-on-surface-variant">
           Free 30-day returns
-        </span>
+        </span> */}
         <span className="font-body text-body-sm text-on-surface-variant">
-          © 2026 Verdant Step
+          © 2026 RAJ SHOP
         </span>
       </div>
     </footer>

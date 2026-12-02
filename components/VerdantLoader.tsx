@@ -1,7 +1,7 @@
 import React from "react";
 
 export function VerdantLoader({
-  label = "Loading Verdant Step...",
+  label = "Loading RAJ SHOP...",
   sublabel = "Curating shoes & apparel",
   variant = "full",
 }: {

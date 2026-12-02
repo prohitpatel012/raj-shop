@@ -50,7 +50,7 @@ export default function AdminPage() {
     <Suspense
       fallback={
         <VerdantLoader
-          label="Verdant Step Admin"
+          label="RAJ SHOP"
           sublabel="Checking permissions & catalog..."
         />
       }

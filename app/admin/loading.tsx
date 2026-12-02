@@ -4,7 +4,7 @@ import { VerdantLoader } from "@/components/VerdantLoader";
 export default function AdminLoading() {
   return (
     <VerdantLoader
-      label="Verdant Step Admin"
+      label="RAJ SHOP Admin"
       sublabel="Checking permissions & catalog..."
     />
   );

@@ -16,10 +16,10 @@ export function StoreHeader({ isAdminPage = false }: { isAdminPage?: boolean }) 
         href="/"
         className="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm"
       >
-        <BrandLogo size="md" />
+        {/* <BrandLogo size="md" /> */}
         <div className="flex items-center gap-gutter-xs">
-          <span className="font-headline text-title-lg text-on-surface tracking-tight">
-            Verdant Step
+          <span className="font-headline text-title-lg text-on-surface tracking-tight ">
+            RAJ SHOP
           </span>
           {isAdminPage && (
             <span className="rounded-sm bg-secondary-container text-on-secondary-container px-gutter-xs py-gutter-xs font-label text-label-sm">

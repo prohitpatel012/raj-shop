@@ -75,7 +75,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           selectedSize,
           message: prefilled,
         }),
-      }).catch(() => {});
+      }).catch(() => { });
 
       showToast("Opening WhatsApp chat...");
       const win = window.open(waUrl, "_blank", "noopener,noreferrer");
@@ -121,9 +121,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
           className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low text-on-surface border border-outline-variant transition-transform duration-state-change active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
         >
           <span
-            className={`material-symbols-outlined text-title-md ${
-              wished ? "text-primary" : "text-on-surface"
-            }`}
+            className={`material-symbols-outlined text-title-md ${wished ? "text-primary" : "text-on-surface"
+              }`}
             style={wished ? { fontVariationSettings: "'FILL' 1" } : undefined}
             aria-hidden="true"
           >
@@ -162,11 +161,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     key={`${imgUrl}-${idx}`}
                     type="button"
                     onClick={() => setActiveImage(imgUrl)}
-                    className={`w-14 h-14 rounded-sm overflow-hidden border shrink-0 cursor-pointer ${
-                      isSelected
+                    className={`w-14 h-14 rounded-sm overflow-hidden border shrink-0 cursor-pointer ${isSelected
                         ? "border-primary border-2"
                         : "border-outline-variant"
-                    }`}
+                      }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -242,11 +240,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     key={sz}
                     type="button"
                     onClick={() => setSelectedSize(label)}
-                    className={`size-pill rounded-md border py-gutter-sm font-label text-label-md transition-transform duration-state-change active:scale-95 cursor-pointer ${
-                      isSelected
+                    className={`size-pill rounded-md border py-gutter-sm font-label text-label-md transition-transform duration-state-change active:scale-95 cursor-pointer ${isSelected
                         ? "border-primary bg-surface-variant text-primary"
                         : "border-outline-variant bg-surface-container-lowest text-on-surface"
-                    }`}
+                      }`}
                   >
                     {sz}
                   </button>
@@ -287,7 +284,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           </button>
 
           {/* Product Highlights */}
-          <div className="rounded-md bg-surface-container-low p-gutter-lg flex flex-col gap-gutter-sm border border-outline-variant/60">
+          {/* <div className="rounded-md bg-surface-container-low p-gutter-lg flex flex-col gap-gutter-sm border border-outline-variant/60">
             <h2 className="font-title text-title-sm text-on-surface">
               Highlights
             </h2>
@@ -322,7 +319,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <span>Free 30-day size exchange at our store</span>
               </li>
             </ul>
-          </div>
+          </div> */}
         </section>
       </main>
 

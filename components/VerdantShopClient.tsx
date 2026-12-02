@@ -183,7 +183,7 @@ export function VerdantShopClient({
           productTitle: item.name,
           message: prefilled,
         }),
-      }).catch(() => {});
+      }).catch(() => { });
 
       showToast("Opening WhatsApp chat...");
       const win = window.open(waUrl, "_blank", "noopener,noreferrer");
@@ -203,14 +203,16 @@ export function VerdantShopClient({
       : `${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)} Collection`;
 
   return (
-    <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl xl:max-w-7xl mx-auto bg-surface flex flex-col relative">
+    <div
+      className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl xl:max-w-7xl mx-auto bg-surface flex flex-col relative"
+    >
       <StoreHeader />
 
       <main id="top" className="flex-1 flex flex-col">
         {/* 3 Category Menu Buttons: Mens, Womens, Children */}
         <nav
           aria-label="Shop categories"
-          className="px-page-margin md:px-8 py-gutter-md md:py-gutter-lg bg-surface"
+        // className="px-page-margin md:px-8 py-gutter-md md:py-gutter-lg bg-surface"
         >
           <div className="grid grid-cols-3 md:max-w-2xl md:mx-auto gap-gutter-md md:gap-gutter-lg">
             {menuCategories.map((cat) => {
@@ -221,11 +223,10 @@ export function VerdantShopClient({
                   type="button"
                   onClick={() => handleSelectCategory(cat.slug)}
                   aria-pressed={isSelected}
-                  className={`category-btn group flex flex-col md:flex-row md:justify-center items-center gap-gutter-xs md:gap-gutter-md p-gutter-sm md:px-gutter-lg md:py-gutter-md rounded-md md:rounded-full border transition-transform duration-state-change ease-state-change hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer ${
-                    isSelected
-                      ? "border-primary bg-surface-variant"
-                      : "border-outline-variant bg-surface-container-lowest"
-                  }`}
+                  className={`category-btn group flex flex-col md:flex-row md:justify-center items-center gap-gutter-xs md:gap-gutter-md p-gutter-sm md:px-gutter-lg md:py-gutter-md rounded-md md:rounded-full border transition-transform duration-state-change ease-state-change hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer ${isSelected
+                    ? "border-primary bg-surface-variant"
+                    : "border-outline-variant bg-surface-container-lowest"
+                    }`}
                 >
                   <span className="w-14 h-14 md:w-10 md:h-10 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant transition-transform duration-state-change group-hover:scale-105 shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -300,9 +301,8 @@ export function VerdantShopClient({
                         ? { animationDelay: `${delayMs}ms` }
                         : undefined
                     }
-                    className={`${
-                      animateCards ? "animate-filter-in " : ""
-                    }col-span-2 rounded-md bg-surface-container-lowest border border-outline-variant/60 overflow-hidden grid grid-cols-2 items-stretch md:hover:shadow-md md:transition-shadow`}
+                    className={`${animateCards ? "animate-filter-in " : ""
+                      }col-span-2 rounded-md bg-surface-container-lowest border border-outline-variant/60 overflow-hidden grid grid-cols-2 items-stretch md:hover:shadow-md md:transition-shadow`}
                   >
                     <div className="relative bg-surface-container-low overflow-hidden min-h-[180px] md:min-h-[260px]">
                       <Link
@@ -329,9 +329,8 @@ export function VerdantShopClient({
                         className="absolute top-gutter-sm right-gutter-sm w-8 h-8 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center border border-outline-variant transition-transform duration-state-change active:scale-90 cursor-pointer"
                       >
                         <span
-                          className={`material-symbols-outlined text-title-sm ${
-                            isWished ? "text-primary" : "text-on-surface"
-                          }`}
+                          className={`material-symbols-outlined text-title-sm ${isWished ? "text-primary" : "text-on-surface"
+                            }`}
                           style={
                             isWished
                               ? { fontVariationSettings: "'FILL' 1" }
@@ -389,9 +388,8 @@ export function VerdantShopClient({
                       ? { animationDelay: `${delayMs}ms` }
                       : undefined
                   }
-                  className={`${
-                    animateCards ? "animate-filter-in " : ""
-                  }col-span-1 rounded-md bg-surface-container-lowest border border-outline-variant/60 overflow-hidden flex flex-col justify-between md:hover:shadow-md md:transition-shadow`}
+                  className={`${animateCards ? "animate-filter-in " : ""
+                    }col-span-1 rounded-md bg-surface-container-lowest border border-outline-variant/60 overflow-hidden flex flex-col justify-between md:hover:shadow-md md:transition-shadow`}
                 >
                   <div>
                     <div className="relative aspect-square bg-surface-container-low overflow-hidden">
@@ -419,9 +417,8 @@ export function VerdantShopClient({
                         className="absolute top-gutter-sm right-gutter-sm w-8 h-8 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center border border-outline-variant transition-transform duration-state-change active:scale-90 cursor-pointer"
                       >
                         <span
-                          className={`material-symbols-outlined text-title-sm ${
-                            isWished ? "text-primary" : "text-on-surface"
-                          }`}
+                          className={`material-symbols-outlined text-title-sm ${isWished ? "text-primary" : "text-on-surface"
+                            }`}
                           style={
                             isWished
                               ? { fontVariationSettings: "'FILL' 1" }

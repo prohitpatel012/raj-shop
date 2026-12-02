@@ -17,7 +17,7 @@ export function buildShopkeeperWhatsAppMessage(
     : `/products/${product.slug}`;
 
   return [
-    "Hello Verdant Step!",
+    "Hello RAJ SHOP!",
     "I'm interested in this item:",
     `• Product: ${product.name} (${product.sku})`,
     `• Brand: ${product.brand} · ${product.category} ${product.subcategory}`,

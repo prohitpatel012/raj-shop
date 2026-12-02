@@ -18,7 +18,7 @@ const hankenGrotesk = Hanken_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Verdant Step — Shoes & Apparel",
+  title: "RAJ SHOP — Shoes & Apparel",
   description:
     "Curated shoes and apparel for Mens, Womens, and Children. Lighter steps daily.",
 };
