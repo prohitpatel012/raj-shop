@@ -204,8 +204,9 @@ export function VerdantShopClient({
 
   return (
     <div
-      className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl xl:max-w-7xl mx-auto bg-surface flex flex-col relative"
+      className="min-h-screen w-full px-1 gap-2 md:max-w-3xl lg:max-w-6xl xl:max-w-7xl mx-auto bg-surface flex flex-col relative"
     >
+      {/* max-w-[390px] */}
       <StoreHeader />
 
       <main id="top" className="flex-1 flex flex-col">

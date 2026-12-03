@@ -176,7 +176,7 @@ export function HeroTinderCarousel({ products }: { products: Product[] }) {
             router.push(`/products/${item.slug}`);
           }
         }}
-        className={`absolute inset-0 w-full min-h-[540px] md:min-h-[480px] lg:min-h-[520px] md:h-full bg-surface-container-low overflow-hidden select-none md:grid md:grid-cols-12 ${
+        className={`absolute inset-0 w-full mt-4 min-h-[540px] md:min-h-[480px] lg:min-h-[520px] md:h-full bg-surface-container-low overflow-hidden select-none md:grid md:grid-cols-12 ${
           interactive ? "cursor-grab active:cursor-grabbing" : ""
         } ${extraClass}`}
       >

@@ -94,7 +94,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const savings = Math.max(0, product.original_price - product.price);
 
   return (
-    <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative">
+    <div className="min-h-screen w-full  md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative">
+      {/* max-w-[390px] */}
       {/* Contextual Header: Back + Title + Wishlist */}
       <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin md:px-8 py-gutter-md flex items-center justify-between gap-gutter-sm">
         <Link
