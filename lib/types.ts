@@ -28,6 +28,22 @@ export interface Product {
   thumbnail_url: string;
   image_urls: string[];
   featured: boolean;
+  stock_total: number;
+  sold_count: number;
+  created_at: string;
+}
+
+export type InventoryAction = "sale" | "restock" | "adjust";
+
+export interface InventoryLog {
+  id: number;
+  product_id: number;
+  product_name?: string | null;
+  product_sku?: string | null;
+  action_type: InventoryAction;
+  quantity: number;
+  note: string | null;
+  actor_email: string | null;
   created_at: string;
 }
 

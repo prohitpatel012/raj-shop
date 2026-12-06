@@ -17,7 +17,7 @@ export function StoreFooter({
   ];
 
   return (
-    <footer className="bg-surface-container-low border-t border-outline-variant px-page-margin md:px-8 py-gutter-xl flex flex-col gap-gutter-lg">
+    <footer className="w-full bg-surface-container-low border-t border-outline-variant px-3 sm:px-6 lg:px-8 py-gutter-xl flex flex-col gap-gutter-lg transition-colors duration-500">
       <div className="flex flex-col gap-gutter-lg md:flex-row md:items-center md:justify-between">
         <div className="flex items-center justify-between md:justify-start gap-gutter-md">
           <div className="flex items-center gap-gutter-sm">

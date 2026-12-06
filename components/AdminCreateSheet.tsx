@@ -1,6 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
+import {
+  BadgeCheck,
+  GitBranch,
+  ImagePlus,
+  Images,
+  LayoutGrid,
+  Package,
+  Palette,
+  Ruler,
+  X,
+} from "lucide-react";
 import type {
   CatalogData,
   CategoryItem,
@@ -26,15 +37,15 @@ export type AdminEditTarget =
 
 const CREATE_OPTIONS: {
   type: CreateEntityType;
-  icon: string;
+  Icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   label: string;
 }[] = [
-  { type: "product", icon: "inventory_2", label: "Product" },
-  { type: "category", icon: "category", label: "Category" },
-  { type: "subcategory", icon: "account_tree", label: "Sub Cat." },
-  { type: "brand", icon: "verified", label: "Brand" },
-  { type: "size", icon: "straighten", label: "Size" },
-  { type: "colour", icon: "palette", label: "Colour" },
+  { type: "product", Icon: Package, label: "Product" },
+  { type: "category", Icon: LayoutGrid, label: "Category" },
+  { type: "subcategory", Icon: GitBranch, label: "Sub Cat." },
+  { type: "brand", Icon: BadgeCheck, label: "Brand" },
+  { type: "size", Icon: Ruler, label: "Size" },
+  { type: "colour", Icon: Palette, label: "Colour" },
 ];
 
 export function AdminCreateSheet({
@@ -77,7 +88,9 @@ export function AdminCreateSheet({
     editingProduct ? editingProduct.sizes.join(", ") : "7, 8, 9"
   );
   const [price, setPrice] = useState(
-    editingProduct ? String(editingProduct.price) : ""
+    editingProduct
+      ? String(editingProduct.original_price || editingProduct.price)
+      : ""
   );
   const [discount, setDiscount] = useState(
     editingProduct?.discount ?? "10%"
@@ -95,6 +108,12 @@ export function AdminCreateSheet({
     editingProduct ? editingProduct.image_urls.join(", ") : ""
   );
   const [featured, setFeatured] = useState(editingProduct?.featured ?? false);
+  const [stockTotal, setStockTotal] = useState(
+    editingProduct ? String(editingProduct.stock_total ?? 25) : "25"
+  );
+  const [soldCount, setSoldCount] = useState(
+    editingProduct ? String(editingProduct.sold_count ?? 0) : "0"
+  );
 
   // Single-entity fields
   const [singleValue, setSingleValue] = useState(
@@ -170,15 +189,31 @@ export function AdminCreateSheet({
     }
   };
 
+  const numericAmount = Math.max(0, Math.round(Number(price) || 0));
+  const discountPct = Math.min(
+    99,
+    Math.max(0, parseFloat(discount.replace(/[^0-9.]/g, "")) || 0)
+  );
+  const finalAmount =
+    numericAmount > 0
+      ? discountPct > 0
+        ? Math.max(1, Math.round(numericAmount * (1 - discountPct / 100)))
+        : numericAmount
+      : 0;
+  const savedAmount = Math.max(0, numericAmount - finalAmount);
+
   const resetForm = () => {
     setName("");
     setPrice("");
+    setDiscount("10%");
     setDescription("");
     setThumbnailUrl("");
     setImageUrls("");
     setSingleValue("");
     setCategoryImageUrl("");
     setFeatured(false);
+    setStockTotal("25");
+    setSoldCount("0");
     setError(null);
   };
 
@@ -189,6 +224,12 @@ export function AdminCreateSheet({
     setError(null);
 
     try {
+      const parsedTotal = Math.max(0, Math.round(Number(stockTotal) || 0));
+      const parsedSold = Math.min(
+        parsedTotal,
+        Math.max(0, Math.round(Number(soldCount) || 0))
+      );
+
       const payload =
         ctype === "product"
           ? {
@@ -199,13 +240,16 @@ export function AdminCreateSheet({
               subcategory,
               brand,
               sizes,
-              price: Number(price) || 999,
-              discount: discount.trim() || "10%",
+              originalPrice: numericAmount || 999,
+              price: finalAmount || 999,
+              discount: `${discountPct}%`,
               colours,
               description: description.trim(),
               thumbnailUrl: thumbnailUrl.trim(),
               imageUrls,
               featured,
+              stockTotal: parsedTotal,
+              soldCount: parsedSold,
             }
           : {
               ...(editTarget ? { id: editTarget.item.id } : {}),
@@ -292,14 +336,9 @@ export function AdminCreateSheet({
             type="button"
             onClick={onClose}
             aria-label={isEditing ? "Close edit sheet" : "Close create sheet"}
-            className="w-9 h-9 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center border border-outline-variant cursor-pointer"
+            className="w-9 h-9 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center border border-outline-variant shrink-0 cursor-pointer hover:bg-surface-container"
           >
-            <span
-              className="material-symbols-outlined text-title-sm"
-              aria-hidden="true"
-            >
-              close
-            </span>
+            <X className="w-4 h-4" aria-hidden={true} />
           </button>
         </div>
 
@@ -308,6 +347,7 @@ export function AdminCreateSheet({
           <div className="grid grid-cols-3 gap-gutter-sm">
             {CREATE_OPTIONS.map((opt) => {
               const active = ctype === opt.type;
+              const Icon = opt.Icon;
               return (
                 <button
                   key={opt.type}
@@ -322,13 +362,10 @@ export function AdminCreateSheet({
                       : "border-outline-variant bg-surface-container-lowest text-on-surface"
                   }`}
                 >
-                  <span
-                    className="material-symbols-outlined text-title-md"
-                    aria-hidden="true"
-                  >
-                    {opt.icon}
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden={true} />
+                  <span className="font-label text-label-sm truncate max-w-full">
+                    {opt.label}
                   </span>
-                  <span className="font-label text-label-sm">{opt.label}</span>
                 </button>
               );
             })}
@@ -439,7 +476,7 @@ export function AdminCreateSheet({
               <div className="grid grid-cols-2 gap-gutter-sm">
                 <label className="flex flex-col gap-gutter-xs">
                   <span className="font-label text-label-md text-on-surface">
-                    Price (₹)
+                    Amount / MRP (₹)
                   </span>
                   <input
                     type="number"
@@ -454,14 +491,93 @@ export function AdminCreateSheet({
 
                 <label className="flex flex-col gap-gutter-xs">
                   <span className="font-label text-label-md text-on-surface">
-                    Discount
+                    Discount (%)
                   </span>
                   <input
                     type="text"
                     value={discount}
                     onChange={(e) => setDiscount(e.target.value)}
-                    placeholder="10%"
+                    placeholder="20%"
                     className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"
+                  />
+                </label>
+              </div>
+
+              {/* Quick Discount Selector Chips & Live Final Price Preview */}
+              <div className="flex flex-col gap-gutter-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {["0%", "10%", "15%", "20%", "25%", "30%", "50%"].map(
+                    (preset) => {
+                      const activePreset =
+                        `${discountPct}%` === preset;
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setDiscount(preset)}
+                          className={`rounded-full px-2.5 py-0.5 font-label text-label-sm border cursor-pointer transition-colors ${
+                            activePreset
+                              ? "bg-primary text-on-primary border-primary"
+                              : "bg-surface-container-low text-on-surface border-outline-variant hover:bg-surface-container"
+                          }`}
+                        >
+                          {preset === "0%" ? "No Discount" : preset}
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+
+                {numericAmount > 0 && (
+                  <div className="rounded-md bg-secondary-container/60 border border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm flex-wrap">
+                    <span className="font-label text-label-sm text-on-secondary-container">
+                      Selling Price after {discountPct}% off:
+                    </span>
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-title text-title-md text-primary tabular-nums">
+                        ₹{finalAmount.toLocaleString("en-IN")}
+                      </span>
+                      {savedAmount > 0 && (
+                        <>
+                          <span className="font-body text-body-sm text-on-surface-variant line-through tabular-nums">
+                            ₹{numericAmount.toLocaleString("en-IN")}
+                          </span>
+                          <span className="font-label text-label-sm text-secondary tabular-nums">
+                            (-₹{savedAmount.toLocaleString("en-IN")})
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-gutter-sm">
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">
+                    Total Stock Qty
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={stockTotal}
+                    onChange={(e) => setStockTotal(e.target.value)}
+                    placeholder="25"
+                    className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">
+                    Units Sold
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={soldCount}
+                    onChange={(e) => setSoldCount(e.target.value)}
+                    placeholder="0"
+                    className="rounded-md border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface tabular-nums"
                   />
                 </label>
               </div>
@@ -500,12 +616,10 @@ export function AdminCreateSheet({
                 </span>
                 <div className="flex items-center gap-gutter-sm">
                   <label className="shrink-0 inline-flex items-center gap-gutter-xs rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 transition-transform duration-state-change">
-                    <span
-                      className="material-symbols-outlined text-title-sm text-primary"
+                    <ImagePlus
+                      className="w-4 h-4 text-primary shrink-0"
                       aria-hidden="true"
-                    >
-                      add_photo_alternate
-                    </span>
+                    />
                     <span>{uploadingThumb ? "..." : "Pick"}</span>
                     <input
                       type="file"
@@ -545,12 +659,10 @@ export function AdminCreateSheet({
                 </span>
                 <div className="flex items-center gap-gutter-sm">
                   <label className="shrink-0 inline-flex items-center gap-gutter-xs rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 transition-transform duration-state-change">
-                    <span
-                      className="material-symbols-outlined text-title-sm text-primary"
+                    <Images
+                      className="w-4 h-4 text-primary shrink-0"
                       aria-hidden="true"
-                    >
-                      collections
-                    </span>
+                    />
                     <span>{uploadingGallery ? "..." : "Pick"}</span>
                     <input
                       type="file"
@@ -621,12 +733,10 @@ export function AdminCreateSheet({
                   </span>
                   <div className="flex items-center gap-gutter-sm">
                     <label className="shrink-0 inline-flex items-center gap-gutter-xs rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface cursor-pointer">
-                      <span
-                        className="material-symbols-outlined text-title-sm text-primary"
+                      <ImagePlus
+                        className="w-4 h-4 text-primary shrink-0"
                         aria-hidden="true"
-                      >
-                        add_photo_alternate
-                      </span>
+                      />
                       <span>{uploadingThumb ? "..." : "Pick"}</span>
                       <input
                         type="file"

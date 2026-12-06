@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { requireAdminDbUser } from "@/lib/auth";
 import { getCatalogData } from "@/lib/catalog";
 import { query } from "@/lib/db";
-import type { ShopkeeperMessage } from "@/lib/types";
+import type { InventoryLog, ShopkeeperMessage } from "@/lib/types";
 import { AdminDashboardClient } from "@/components/AdminDashboardClient";
 import { VerdantLoader } from "@/components/VerdantLoader";
 
@@ -18,11 +18,12 @@ async function AdminPageLoader() {
         initialUser={guard.user}
         initialCatalog={null}
         initialMessages={[]}
+        initialInventoryLogs={[]}
       />
     );
   }
 
-  const [catalog, messagesRes] = await Promise.all([
+  const [catalog, messagesRes, logsRes] = await Promise.all([
     getCatalogData(),
     query<ShopkeeperMessage>(
       `SELECT m.id, m.user_id, m.clerk_id, m.product_id, m.product_title,
@@ -33,6 +34,15 @@ async function AdminPageLoader() {
        ORDER BY m.created_at DESC
        LIMIT 100`
     ),
+    query<InventoryLog>(
+      `SELECT l.id, l.product_id, l.action_type, l.quantity, l.note,
+              l.actor_email, l.created_at::text,
+              p.name AS product_name, p.sku AS product_sku
+       FROM inventory_logs l
+       LEFT JOIN products p ON p.id = l.product_id
+       ORDER BY l.created_at DESC
+       LIMIT 30`
+    ),
   ]);
 
   return (
@@ -41,6 +51,7 @@ async function AdminPageLoader() {
       initialUser={guard.user}
       initialCatalog={catalog}
       initialMessages={messagesRes.rows}
+      initialInventoryLogs={logsRes.rows}
     />
   );
 }

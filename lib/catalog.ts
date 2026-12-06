@@ -20,7 +20,8 @@ export async function getCatalogData(): Promise<CatalogData> {
       query<Product>(
         `SELECT id, sku, slug, name, description, category, subcategory, brand,
                 sizes, colours, price, original_price, discount,
-                thumbnail_url, image_urls, featured, created_at::text
+                thumbnail_url, image_urls, featured, stock_total, sold_count,
+                created_at::text
          FROM products
          ORDER BY id DESC`
       ),
@@ -54,13 +55,15 @@ export async function getProductByIdOrSlug(
     isNumeric
       ? `SELECT id, sku, slug, name, description, category, subcategory, brand,
                 sizes, colours, price, original_price, discount,
-                thumbnail_url, image_urls, featured, created_at::text
+                thumbnail_url, image_urls, featured, stock_total, sold_count,
+                created_at::text
          FROM products
          WHERE id = $1
          LIMIT 1`
       : `SELECT id, sku, slug, name, description, category, subcategory, brand,
                 sizes, colours, price, original_price, discount,
-                thumbnail_url, image_urls, featured, created_at::text
+                thumbnail_url, image_urls, featured, stock_total, sold_count,
+                created_at::text
          FROM products
          WHERE slug = $1 OR sku = $1
          LIMIT 1`,

@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap");
 @import "tailwindcss";
 
 @theme inline {
@@ -131,19 +130,195 @@
   --ease-hero-slide: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.material-symbols-outlined,
-.material-symbols-rounded,
-.material-symbols-sharp,
-.material-icons {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
+/* Dynamic Bright Adaptive Themes: Shoes, Cloths, Red, Yellow, Blue, Green, Orange, Purple, Pink, Cyan */
+[data-collection="shoes"] {
+  --color-primary: #1D4ED8;
+  --color-primary-container: #2563EB;
+  --color-secondary: #0891B2;
+  --color-secondary-container: #67E8F9;
+  --color-on-secondary-container: #083344;
+  --color-surface: #F0F6FF;
+  --color-background: #F0F6FF;
+  --color-surface-container-low: #E3EEFF;
+  --color-surface-container: #D5E4FF;
+  --color-surface-container-high: #C7D9FC;
+  --color-surface-variant: #DBEAFE;
+  --color-outline-variant: #93C5FD;
+  --color-inverse-surface: #0F172A;
+  --color-inverse-primary: #60A5FA;
+}
+
+[data-collection="cloths"] {
+  --color-primary: #E11D48;
+  --color-primary-container: #BE123C;
+  --color-secondary: #D97706;
+  --color-secondary-container: #FDE047;
+  --color-on-secondary-container: #422006;
+  --color-surface: #FFF8F3;
+  --color-background: #FFF8F3;
+  --color-surface-container-low: #FFEFE6;
+  --color-surface-container: #FFE3D5;
+  --color-surface-container-high: #FFD5C2;
+  --color-surface-variant: #FFE4E6;
+  --color-outline-variant: #FDA4AF;
+  --color-inverse-surface: #2A0F18;
+  --color-inverse-primary: #FDA4AF;
+}
+
+[data-collection="red"] {
+  --color-primary: #DC2626;
+  --color-primary-container: #B91C1C;
+  --color-secondary: #F59E0B;
+  --color-secondary-container: #FEF08A;
+  --color-on-secondary-container: #422006;
+  --color-surface: #FECACA;
+  --color-background: #FECACA;
+  --color-surface-container-low: #FEE2E2;
+  --color-surface-container: #FCA5A5;
+  --color-surface-container-high: #F87171;
+  --color-surface-variant: #FEE2E2;
+  --color-outline-variant: #F87171;
+  --color-inverse-surface: #2B0909;
+  --color-inverse-primary: #FCA5A5;
+}
+
+[data-collection="yellow"] {
+  --color-primary: #CA8A04;
+  --color-primary-container: #A16207;
+  --color-secondary: #2563EB;
+  --color-secondary-container: #FDE047;
+  --color-on-secondary-container: #422006;
+  --color-surface: #FEF08A;
+  --color-background: #FEF08A;
+  --color-surface-container-low: #FEF9C3;
+  --color-surface-container: #FDE047;
+  --color-surface-container-high: #FACC15;
+  --color-surface-variant: #FEF3C7;
+  --color-outline-variant: #EAB308;
+  --color-inverse-surface: #272004;
+  --color-inverse-primary: #FDE047;
+}
+
+[data-collection="blue"] {
+  --color-primary: #2563EB;
+  --color-primary-container: #1D4ED8;
+  --color-secondary: #0EA5E9;
+  --color-secondary-container: #BAE6FD;
+  --color-on-secondary-container: #0C4A6E;
+  --color-surface: #BFDBFE;
+  --color-background: #BFDBFE;
+  --color-surface-container-low: #DBEAFE;
+  --color-surface-container: #93C5FD;
+  --color-surface-container-high: #60A5FA;
+  --color-surface-variant: #E0F2FE;
+  --color-outline-variant: #60A5FA;
+  --color-inverse-surface: #0B193A;
+  --color-inverse-primary: #93C5FD;
+}
+
+[data-collection="green"] {
+  --color-primary: #059669;
+  --color-primary-container: #047857;
+  --color-secondary: #10B981;
+  --color-secondary-container: #6EE7B7;
+  --color-on-secondary-container: #064E3B;
+  --color-surface: #A7F3D0;
+  --color-background: #A7F3D0;
+  --color-surface-container-low: #D1FAE5;
+  --color-surface-container: #6EE7B7;
+  --color-surface-container-high: #34D399;
+  --color-surface-variant: #D1FAE5;
+  --color-outline-variant: #34D399;
+  --color-inverse-surface: #052E20;
+  --color-inverse-primary: #6EE7B7;
+}
+
+[data-collection="orange"] {
+  --color-primary: #EA580C;
+  --color-primary-container: #C2410C;
+  --color-secondary: #F59E0B;
+  --color-secondary-container: #FDBA74;
+  --color-on-secondary-container: #431407;
+  --color-surface: #FED7AA;
+  --color-background: #FED7AA;
+  --color-surface-container-low: #FFEDD5;
+  --color-surface-container: #FDBA74;
+  --color-surface-container-high: #FB923C;
+  --color-surface-variant: #FFEDD5;
+  --color-outline-variant: #FB923C;
+  --color-inverse-surface: #2B1104;
+  --color-inverse-primary: #FDBA74;
+}
+
+[data-collection="purple"] {
+  --color-primary: #7C3AED;
+  --color-primary-container: #6D28D9;
+  --color-secondary: #A855F7;
+  --color-secondary-container: #C4B5FD;
+  --color-on-secondary-container: #2E1065;
+  --color-surface: #DDD6FE;
+  --color-background: #DDD6FE;
+  --color-surface-container-low: #EDE9FE;
+  --color-surface-container: #C4B5FD;
+  --color-surface-container-high: #A78BFA;
+  --color-surface-variant: #EDE9FE;
+  --color-outline-variant: #A78BFA;
+  --color-inverse-surface: #1E0B3B;
+  --color-inverse-primary: #C4B5FD;
+}
+
+[data-collection="pink"] {
+  --color-primary: #DB2777;
+  --color-primary-container: #BE185D;
+  --color-secondary: #EC4899;
+  --color-secondary-container: #F9A8D4;
+  --color-on-secondary-container: #500724;
+  --color-surface: #FBCFE8;
+  --color-background: #FBCFE8;
+  --color-surface-container-low: #FCE7F3;
+  --color-surface-container: #F9A8D4;
+  --color-surface-container-high: #F472B6;
+  --color-surface-variant: #FCE7F3;
+  --color-outline-variant: #F472B6;
+  --color-inverse-surface: #2E071B;
+  --color-inverse-primary: #F9A8D4;
+}
+
+[data-collection="cyan"] {
+  --color-primary: #0891B2;
+  --color-primary-container: #0E7490;
+  --color-secondary: #06B6D4;
+  --color-secondary-container: #67E8F9;
+  --color-on-secondary-container: #083344;
+  --color-surface: #A5F3FC;
+  --color-background: #A5F3FC;
+  --color-surface-container-low: #CFFAFE;
+  --color-surface-container: #67E8F9;
+  --color-surface-container-high: #22D3EE;
+  --color-surface-variant: #CFFAFE;
+  --color-outline-variant: #22D3EE;
+  --color-inverse-surface: #062833;
+  --color-inverse-primary: #67E8F9;
+}
+
+.perspective-stage {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.depth-layer-1 {
+  transform: translateZ(16px);
+}
+
+.depth-layer-2 {
+  transform: translateZ(34px);
+}
+
+.depth-layer-back {
+  transform: translateZ(-36px) scale(0.94);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -298,7 +473,7 @@
 }
 
 body {
-  background: #F8F9FB;
-  /* background : #426dc4; */
+  background: var(--color-surface, #F8F9FB);
   color: #191C1E;
+  transition: background-color 900ms ease;
 }

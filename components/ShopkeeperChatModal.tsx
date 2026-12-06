@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { SignInButton, useAuth } from "@clerk/nextjs";
+import { MessageCircle, X } from "lucide-react";
 import type { Product, ShopkeeperMessage } from "@/lib/types";
 import {
   buildShopkeeperWhatsAppMessage,
@@ -115,17 +116,15 @@ function ShopkeeperChatInner({
       aria-labelledby="shopkeeper-title"
     >
       <div className="animate-sheet-up w-full max-w-[358px] md:max-w-lg rounded-lg md:rounded-xl bg-surface-container-lowest p-gutter-xl md:p-8 flex flex-col gap-gutter-lg border border-outline-variant max-h-[85vh] md:shadow-2xl">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-gutter-sm">
-            <span
-              className="material-symbols-outlined text-title-lg text-primary"
+        <div className="flex items-center justify-between gap-gutter-sm">
+          <div className="flex items-center gap-gutter-sm min-w-0">
+            <MessageCircle
+              className="w-5 h-5 text-primary shrink-0"
               aria-hidden="true"
-            >
-              chat_bubble
-            </span>
+            />
             <h2
               id="shopkeeper-title"
-              className="font-headline text-headline-md text-on-surface"
+              className="font-headline text-headline-md text-on-surface truncate"
             >
               Talk With Shopkeeper
             </h2>
@@ -134,14 +133,9 @@ function ShopkeeperChatInner({
             type="button"
             onClick={onClose}
             aria-label="Close chat"
-            className="w-8 h-8 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center shrink-0 cursor-pointer hover:bg-surface-container"
           >
-            <span
-              className="material-symbols-outlined text-title-sm"
-              aria-hidden="true"
-            >
-              close
-            </span>
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 

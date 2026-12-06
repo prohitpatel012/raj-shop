@@ -45,9 +45,16 @@ export const SEED_SIZES = [
   "XL",
 ];
 export const SEED_COLOURS = [
-  "Yellow",
   "Red",
+  "Yellow",
   "Blue",
+  "Green",
+  "Orange",
+  "Purple",
+  "Pink",
+  "Cyan",
+  "Gold",
+  "Coral",
   "Black",
   "Olive",
   "Sand",
@@ -527,6 +534,23 @@ async function createTables(): Promise<void> {
       thumbnail_url TEXT NOT NULL,
       image_urls TEXT[] NOT NULL DEFAULT '{}',
       featured BOOLEAN NOT NULL DEFAULT FALSE,
+      stock_total INTEGER NOT NULL DEFAULT 25,
+      sold_count INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    ALTER TABLE products
+      ADD COLUMN IF NOT EXISTS stock_total INTEGER NOT NULL DEFAULT 25;
+    ALTER TABLE products
+      ADD COLUMN IF NOT EXISTS sold_count INTEGER NOT NULL DEFAULT 0;
+
+    CREATE TABLE IF NOT EXISTS inventory_logs (
+      id SERIAL PRIMARY KEY,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      action_type TEXT NOT NULL CHECK (action_type IN ('sale', 'restock', 'adjust')),
+      quantity INTEGER NOT NULL,
+      note TEXT,
+      actor_email TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
@@ -609,12 +633,47 @@ export async function insertSeedData(): Promise<void> {
 async function initSchemaAndSeed(): Promise<void> {
   await createTables();
 
+  for (const col of SEED_COLOURS) {
+    await query(
+      `INSERT INTO colours (name) VALUES ($1) ON CONFLICT (name) DO NOTHING`,
+      [col]
+    );
+  }
+
   const { rows: prodCount } = await query<{ count: string }>(
     `SELECT COUNT(*)::text AS count FROM products`
   );
 
   if (Number(prodCount[0]?.count ?? 0) === 0) {
     await insertSeedData();
+  }
+
+  // One-time realistic starter inventory backfill for seeded catalog if untouched
+  const { rows: invCheck } = await query<{
+    total_sold: string;
+    log_count: string;
+  }>(
+    `SELECT COALESCE((SELECT SUM(sold_count) FROM products), 0)::text AS total_sold,
+            (SELECT COUNT(*) FROM inventory_logs)::text AS log_count`
+  );
+  if (
+    Number(invCheck[0]?.total_sold ?? 0) === 0 &&
+    Number(invCheck[0]?.log_count ?? 0) === 0
+  ) {
+    await query(
+      `UPDATE products
+       SET stock_total = CASE
+             WHEN id % 5 = 0 THEN 12
+             WHEN id % 3 = 0 THEN 30
+             ELSE 24
+           END,
+           sold_count = CASE
+             WHEN id % 7 = 0 THEN 10
+             WHEN id % 5 = 0 THEN 9
+             WHEN id % 3 = 0 THEN 11
+             ELSE 4 + (id % 6)
+           END`
+    );
   }
 }
 

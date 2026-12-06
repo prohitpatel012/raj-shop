@@ -3,8 +3,15 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SignInButton, useAuth } from "@clerk/nextjs";
-import type { CatalogData, DbUser, ShopkeeperMessage } from "@/lib/types";
+import { BarChart3, Pencil, Plus, Trash2 } from "lucide-react";
+import type {
+  CatalogData,
+  DbUser,
+  InventoryLog,
+  ShopkeeperMessage,
+} from "@/lib/types";
 import { StoreHeader } from "./StoreHeader";
+import { AdminInventoryView } from "./AdminInventoryView";
 import {
   AdminCreateSheet,
   type AdminEditTarget,
@@ -13,6 +20,7 @@ import {
 
 type AdminTab =
   | "products"
+  | "inventory"
   | "categories"
   | "subcategories"
   | "brands"
@@ -29,11 +37,13 @@ export function AdminDashboardClient({
   initialUser,
   initialCatalog,
   initialMessages,
+  initialInventoryLogs = [],
 }: {
   initialAuthStatus: "authenticated" | "unauthenticated" | "forbidden";
   initialUser: DbUser | null;
   initialCatalog: CatalogData | null;
   initialMessages: ShopkeeperMessage[];
+  initialInventoryLogs?: InventoryLog[];
 }) {
   const { isLoaded, isSignedIn } = useAuth();
   const [authStatus, setAuthStatus] = useState(initialAuthStatus);
@@ -49,7 +59,9 @@ export function AdminDashboardClient({
     }
   );
   const [messages, setMessages] = useState<ShopkeeperMessage[]>(initialMessages);
-  const [activeTab, setActiveTab] = useState<AdminTab>("products");
+  const [inventoryLogs, setInventoryLogs] =
+    useState<InventoryLog[]>(initialInventoryLogs);
+  const [activeTab, setActiveTab] = useState<AdminTab>("inventory");
   const [createOpen, setCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<AdminEditTarget | null>(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
@@ -82,10 +94,12 @@ export function AdminDashboardClient({
         user: DbUser;
         catalog: CatalogData;
         messages: ShopkeeperMessage[];
+        inventoryLogs?: InventoryLog[];
       };
       setDbUser(data.user);
       setCatalog(data.catalog);
       setMessages(data.messages ?? []);
+      setInventoryLogs(data.inventoryLogs ?? []);
       setAuthStatus("authenticated");
     } catch {
       // Ignore silent refresh error
@@ -114,10 +128,12 @@ export function AdminDashboardClient({
           user: DbUser;
           catalog: CatalogData;
           messages: ShopkeeperMessage[];
+          inventoryLogs?: InventoryLog[];
         };
         setDbUser(data.user);
         setCatalog(data.catalog);
         setMessages(data.messages ?? []);
+        setInventoryLogs(data.inventoryLogs ?? []);
         setAuthStatus("authenticated");
       })
       .catch(() => {
@@ -185,7 +201,7 @@ export function AdminDashboardClient({
 
   if (effectiveAuthStatus === "unauthenticated") {
     return (
-      <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative">
+      <div className="min-h-screen w-full bg-surface flex flex-col relative">
         <StoreHeader isAdminPage />
         <main className="flex-1 px-page-margin md:px-8 py-section flex flex-col items-center justify-center gap-gutter-lg text-center">
           <div className="w-full max-w-md rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
@@ -218,7 +234,7 @@ export function AdminDashboardClient({
 
   if (effectiveAuthStatus === "forbidden") {
     return (
-      <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative">
+      <div className="min-h-screen w-full bg-surface flex flex-col relative">
         <StoreHeader isAdminPage />
         <main className="flex-1 px-page-margin md:px-8 py-section flex flex-col items-center justify-center gap-gutter-lg text-center">
           <div className="w-full max-w-md rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
@@ -256,6 +272,7 @@ export function AdminDashboardClient({
   }
 
   const tabs: { key: AdminTab; label: string }[] = [
+    { key: "inventory", label: "Inventory" },
     { key: "products", label: "Products" },
     { key: "categories", label: "Category" },
     { key: "subcategories", label: "Sub Category" },
@@ -266,7 +283,7 @@ export function AdminDashboardClient({
   ];
 
   const simpleTabMap: Record<
-    Exclude<AdminTab, "products" | "chats">,
+    Exclude<AdminTab, "products" | "inventory" | "chats">,
     { id: number; name: string }[]
   > = {
     categories: catalog.categories.map((c) => ({ id: c.id, name: c.name })),
@@ -277,6 +294,7 @@ export function AdminDashboardClient({
   };
 
   const tabToCreateMap: Record<AdminTab, CreateEntityType> = {
+    inventory: "product",
     products: "product",
     categories: "category",
     subcategories: "subcategory",
@@ -287,10 +305,10 @@ export function AdminDashboardClient({
   };
 
   return (
-    <div className="min-h-screen w-full max-w-[390px] md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative pb-20 md:pb-12">
+    <div className="min-h-screen w-full bg-surface flex flex-col relative pb-20 md:pb-12">
       <StoreHeader isAdminPage />
 
-      <main className="flex-1 flex flex-col gap-section px-page-margin md:px-8 py-gutter-lg">
+      <main className="w-full flex-1 flex flex-col gap-section px-3 sm:px-6 lg:px-8 py-gutter-lg">
         {/* Summary Section */}
         <section
           ref={summaryRef}
@@ -314,12 +332,7 @@ export function AdminDashboardClient({
                 }}
                 className="hidden md:inline-flex items-center justify-center gap-gutter-xs rounded-full bg-primary text-on-primary py-gutter-xs px-gutter-lg font-label text-label-md transition-transform duration-state-change hover:bg-primary-container active:scale-95 cursor-pointer"
               >
-                <span
-                  className="material-symbols-outlined text-title-sm"
-                  aria-hidden="true"
-                >
-                  add
-                </span>
+                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Create New</span>
               </button>
             </div>
@@ -408,7 +421,14 @@ export function AdminDashboardClient({
           </div>
 
           <div className="flex flex-col gap-gutter-md">
-            {activeTab === "products" ? (
+            {activeTab === "inventory" ? (
+              <AdminInventoryView
+                products={catalog.products}
+                logs={inventoryLogs}
+                onInventoryUpdated={reloadAdminData}
+                onToast={showToast}
+              />
+            ) : activeTab === "products" ? (
               <div className="flex flex-col gap-gutter-md md:grid md:grid-cols-2 lg:grid-cols-3">
                 {catalog.products.map((p) => {
                   const discountText = p.discount.startsWith("-")
@@ -426,12 +446,12 @@ export function AdminDashboardClient({
                         className="w-20 h-24 rounded-sm object-cover shrink-0 bg-surface-container-low"
                       />
                       <div className="flex-1 flex flex-col gap-gutter-xs min-w-0">
-                        <div className="flex items-center justify-between gap-gutter-xs">
-                          <span className="font-label text-label-sm text-on-surface-variant truncate">
+                        <div className="flex items-start justify-between gap-gutter-xs min-w-0">
+                          <span className="font-label text-label-sm text-on-surface-variant truncate min-w-0">
                             {p.sku} · {p.brand}
                           </span>
                           <div className="flex items-center gap-gutter-xs shrink-0">
-                            <span className="rounded-sm bg-primary text-on-primary px-gutter-xs py-gutter-xs font-label text-label-sm tabular-nums">
+                            <span className="rounded-sm bg-primary text-on-primary px-gutter-xs py-gutter-xs font-label text-label-sm tabular-nums whitespace-nowrap">
                               {discountText}
                             </span>
                             <button
@@ -441,14 +461,9 @@ export function AdminDashboardClient({
                                 setCreateOpen(true);
                               }}
                               aria-label={`Edit ${p.name}`}
-                              className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-primary cursor-pointer"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-primary cursor-pointer shrink-0"
                             >
-                              <span
-                                className="material-symbols-outlined text-title-sm"
-                                aria-hidden="true"
-                              >
-                                edit
-                              </span>
+                              <Pencil className="w-4 h-4" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
@@ -456,33 +471,35 @@ export function AdminDashboardClient({
                                 void handleDelete("products", p.id, p.name)
                               }
                               aria-label={`Delete ${p.name}`}
-                              className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-error-container hover:text-error cursor-pointer"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-error-container hover:text-error cursor-pointer shrink-0"
                             >
-                              <span
-                                className="material-symbols-outlined text-title-sm"
-                                aria-hidden="true"
-                              >
-                                delete
-                              </span>
+                              <Trash2 className="w-4 h-4" aria-hidden="true" />
                             </button>
                           </div>
                         </div>
-                        <h3 className="font-title text-title-sm text-on-surface">
+                        <h3 className="font-title text-title-sm text-on-surface truncate">
                           {p.name}
                         </h3>
-                        <p className="font-body text-body-sm text-on-surface-variant">
+                        <p className="font-body text-body-sm text-on-surface-variant break-words line-clamp-2">
                           {p.category} · {p.subcategory} · Sizes:{" "}
                           {p.sizes.join(", ")}
                         </p>
-                        <p className="font-body text-body-sm text-on-surface-variant">
+                        <p className="font-body text-body-sm text-on-surface-variant truncate">
                           Colours: {p.colours.join(", ")}
                         </p>
-                        <div className="flex items-center justify-between pt-gutter-xs">
-                          <span className="font-title text-title-sm text-on-surface tabular-nums">
-                            {formatINR(p.price)}
-                          </span>
-                          <span className="font-body text-body-sm text-secondary">
-                            {p.image_urls.length} images
+                        <div className="flex items-center justify-between pt-gutter-xs gap-2">
+                          <div className="flex items-baseline gap-1.5 min-w-0 flex-wrap">
+                            <span className="font-title text-title-sm text-on-surface tabular-nums">
+                              {formatINR(p.price)}
+                            </span>
+                            {p.original_price > p.price && (
+                              <span className="font-body text-body-sm text-on-surface-variant line-through tabular-nums">
+                                {formatINR(p.original_price)}
+                              </span>
+                            )}
+                          </div>
+                          <span className="font-label text-[11px] text-primary shrink-0 tabular-nums">
+                            Remain {Math.max(0, (p.stock_total ?? 0) - (p.sold_count ?? 0))} · Sold {p.sold_count ?? 0}
                           </span>
                         </div>
                       </div>
@@ -502,11 +519,11 @@ export function AdminDashboardClient({
                       key={m.id}
                       className="rounded-md bg-surface-container-lowest border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm"
                     >
-                      <div className="flex items-center justify-between gap-gutter-xs">
-                        <span className="font-title text-title-sm text-on-surface">
+                      <div className="flex items-center justify-between gap-gutter-xs min-w-0">
+                        <span className="font-title text-title-sm text-on-surface truncate min-w-0">
                           {m.customer_name ?? m.customer_email ?? m.clerk_id}
                         </span>
-                        <div className="flex items-center gap-gutter-xs">
+                        <div className="flex items-center gap-gutter-xs shrink-0">
                           <span className="rounded-sm bg-secondary-container text-on-secondary-container px-gutter-xs py-0.5 font-label text-label-sm">
                             {m.sender_role}
                           </span>
@@ -518,12 +535,7 @@ export function AdminDashboardClient({
                             aria-label="Delete inquiry"
                             className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-error-container hover:text-error cursor-pointer"
                           >
-                            <span
-                              className="material-symbols-outlined text-title-sm"
-                              aria-hidden="true"
-                            >
-                              delete
-                            </span>
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -602,12 +614,7 @@ export function AdminDashboardClient({
                         aria-label={`Edit ${cat.name}`}
                         className="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-primary cursor-pointer"
                       >
-                        <span
-                          className="material-symbols-outlined text-title-sm"
-                          aria-hidden="true"
-                        >
-                          edit
-                        </span>
+                        <Pencil className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -617,12 +624,7 @@ export function AdminDashboardClient({
                         aria-label={`Delete ${cat.name}`}
                         className="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-error-container hover:text-error cursor-pointer"
                       >
-                        <span
-                          className="material-symbols-outlined text-title-sm"
-                          aria-hidden="true"
-                        >
-                          delete
-                        </span>
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -632,7 +634,7 @@ export function AdminDashboardClient({
               <div className="flex flex-wrap gap-gutter-sm">
                 {simpleTabMap[activeTab].map((item) => {
                   const singularTypeMap: Record<
-                    Exclude<AdminTab, "products" | "categories" | "chats">,
+                    Exclude<AdminTab, "products" | "inventory" | "categories" | "chats">,
                     "subcategory" | "brand" | "size" | "colour"
                   > = {
                     subcategories: "subcategory",
@@ -644,9 +646,9 @@ export function AdminDashboardClient({
                   return (
                     <div
                       key={item.id}
-                      className="inline-flex items-center gap-gutter-sm rounded-full bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm"
+                      className="inline-flex items-center gap-gutter-sm max-w-full rounded-full bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm"
                     >
-                      <span className="font-label text-label-md text-on-surface">
+                      <span className="font-label text-label-md text-on-surface truncate">
                         {item.name}
                       </span>
                       <button
@@ -656,14 +658,9 @@ export function AdminDashboardClient({
                           setCreateOpen(true);
                         }}
                         aria-label={`Edit ${item.name}`}
-                        className="text-on-surface-variant hover:text-primary cursor-pointer inline-flex items-center"
+                        className="text-on-surface-variant hover:text-primary cursor-pointer inline-flex items-center shrink-0"
                       >
-                        <span
-                          className="material-symbols-outlined text-title-sm"
-                          aria-hidden="true"
-                        >
-                          edit
-                        </span>
+                        <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -671,14 +668,9 @@ export function AdminDashboardClient({
                           void handleDelete(activeTab, item.id, item.name)
                         }
                         aria-label={`Delete ${item.name}`}
-                        className="text-on-surface-variant hover:text-error cursor-pointer inline-flex items-center"
+                        className="text-on-surface-variant hover:text-error cursor-pointer inline-flex items-center shrink-0"
                       >
-                        <span
-                          className="material-symbols-outlined text-title-sm"
-                          aria-hidden="true"
-                        >
-                          delete
-                        </span>
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   );
@@ -701,12 +693,7 @@ export function AdminDashboardClient({
           }
           className="flex-1 inline-flex items-center justify-center gap-gutter-xs rounded-full bg-surface-container text-on-surface py-gutter-sm px-gutter-md font-label text-label-lg transition-transform duration-state-change active:scale-95 cursor-pointer"
         >
-          <span
-            className="material-symbols-outlined text-title-md"
-            aria-hidden="true"
-          >
-            analytics
-          </span>
+          <BarChart3 className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Summary</span>
         </button>
 
@@ -718,12 +705,7 @@ export function AdminDashboardClient({
           }}
           className="flex-1 inline-flex items-center justify-center gap-gutter-xs rounded-full bg-primary text-on-primary py-gutter-sm px-gutter-md font-label text-label-lg transition-transform duration-state-change hover:bg-primary-container active:scale-95 cursor-pointer"
         >
-          <span
-            className="material-symbols-outlined text-title-md"
-            aria-hidden="true"
-          >
-            add
-          </span>
+          <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Create</span>
         </button>
       </nav>

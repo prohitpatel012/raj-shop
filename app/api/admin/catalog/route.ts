@@ -4,7 +4,7 @@ import { requireAdminDbUser } from "@/lib/auth";
 import { getCatalogData } from "@/lib/catalog";
 import { query } from "@/lib/db";
 import { ensureSchema } from "@/lib/ensure-schema";
-import type { DbUser, Product, ShopkeeperMessage } from "@/lib/types";
+import type { DbUser, InventoryLog, Product, ShopkeeperMessage } from "@/lib/types";
 
 function slugify(value: string): string {
   return value
@@ -29,13 +29,23 @@ function parseProductPayload(body: Record<string, unknown>) {
   const category = String(body.category ?? "Mens").trim() || "Mens";
   const subcategory = String(body.subcategory ?? "Shoes").trim() || "Shoes";
   const brand = String(body.brand ?? "Puma").trim() || "Puma";
-  const price = Number(body.price) || 999;
-  const rawDiscount = String(body.discount ?? "10%").trim() || "10%";
-  const discount = rawDiscount.replace(/^-/, "");
-  const pct = parseFloat(discount) || 10;
-  const originalPrice =
-    Number(body.originalPrice) ||
-    Math.round(price / Math.max(0.1, 1 - pct / 100));
+
+  const enteredAmount = Math.max(
+    1,
+    Math.round(Number(body.originalPrice ?? body.price) || 999)
+  );
+  const rawDiscount = String(body.discount ?? "0").trim();
+  const pct = Math.min(
+    99,
+    Math.max(0, parseFloat(rawDiscount.replace(/[^0-9.]/g, "")) || 0)
+  );
+  const discount = `${pct}%`;
+  const originalPrice = enteredAmount;
+  const price =
+    pct > 0
+      ? Math.max(1, Math.round(enteredAmount * (1 - pct / 100)))
+      : enteredAmount;
+
   const description = String(body.description ?? "").trim() || name;
   const sizes = Array.isArray(body.sizes)
     ? body.sizes.map(String).map((s) => s.trim()).filter(Boolean)
@@ -58,6 +68,15 @@ function parseProductPayload(body: Record<string, unknown>) {
         .map((u) => u.trim())
         .filter(Boolean);
 
+  const stockTotal = Math.max(
+    0,
+    Math.round(body.stockTotal !== undefined ? Number(body.stockTotal) || 0 : 25)
+  );
+  const soldCount = Math.min(
+    stockTotal,
+    Math.max(0, Math.round(Number(body.soldCount) || 0))
+  );
+
   return {
     name,
     category,
@@ -72,6 +91,8 @@ function parseProductPayload(body: Record<string, unknown>) {
     thumbnailUrl,
     imageUrls: parsedGallery.length > 0 ? parsedGallery : [thumbnailUrl],
     featured: Boolean(body.featured),
+    stockTotal,
+    soldCount,
   };
 }
 
@@ -86,7 +107,7 @@ export async function GET() {
     }
 
     await ensureSchema();
-    const [catalog, messagesRes, usersRes] = await Promise.all([
+    const [catalog, messagesRes, usersRes, logsRes] = await Promise.all([
       getCatalogData(),
       query<ShopkeeperMessage>(
         `SELECT m.id, m.user_id, m.clerk_id, m.product_id, m.product_title,
@@ -103,6 +124,15 @@ export async function GET() {
          FROM users
          ORDER BY created_at DESC`
       ),
+      query<InventoryLog>(
+        `SELECT l.id, l.product_id, l.action_type, l.quantity, l.note,
+                l.actor_email, l.created_at::text,
+                p.name AS product_name, p.sku AS product_sku
+         FROM inventory_logs l
+         LEFT JOIN products p ON p.id = l.product_id
+         ORDER BY l.created_at DESC
+         LIMIT 30`
+      ),
     ]);
 
     return NextResponse.json({
@@ -110,6 +140,7 @@ export async function GET() {
       catalog,
       messages: messagesRes.rows,
       users: usersRes.rows,
+      inventoryLogs: logsRes.rows,
     });
   } catch (err) {
     console.error("Admin GET error:", err);
@@ -152,11 +183,12 @@ export async function POST(req: NextRequest) {
         `INSERT INTO products (
            sku, slug, name, description, category, subcategory, brand,
            sizes, colours, price, original_price, discount,
-           thumbnail_url, image_urls, featured
-         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+           thumbnail_url, image_urls, featured, stock_total, sold_count
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
          RETURNING id, sku, slug, name, description, category, subcategory, brand,
                    sizes, colours, price, original_price, discount,
-                   thumbnail_url, image_urls, featured, created_at::text`,
+                   thumbnail_url, image_urls, featured, stock_total, sold_count,
+                   created_at::text`,
         [
           sku,
           slug,
@@ -173,6 +205,8 @@ export async function POST(req: NextRequest) {
           parsed.thumbnailUrl,
           parsed.imageUrls,
           parsed.featured,
+          parsed.stockTotal,
+          parsed.soldCount,
         ]
       );
 
@@ -289,11 +323,14 @@ export async function PATCH(req: NextRequest) {
              discount = $10,
              thumbnail_url = $11,
              image_urls = $12,
-             featured = $13
-         WHERE id = $14
+             featured = $13,
+             stock_total = $14,
+             sold_count = $15
+         WHERE id = $16
          RETURNING id, sku, slug, name, description, category, subcategory, brand,
                    sizes, colours, price, original_price, discount,
-                   thumbnail_url, image_urls, featured, created_at::text`,
+                   thumbnail_url, image_urls, featured, stock_total, sold_count,
+                   created_at::text`,
         [
           parsed.name,
           parsed.description,
@@ -308,6 +345,8 @@ export async function PATCH(req: NextRequest) {
           parsed.thumbnailUrl,
           parsed.imageUrls,
           parsed.featured,
+          parsed.stockTotal,
+          parsed.soldCount,
           id,
         ]
       );

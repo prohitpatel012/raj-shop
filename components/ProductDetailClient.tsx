@@ -3,6 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
+import { ArrowLeft, Heart, MessageCircle } from "lucide-react";
 import type { Product } from "@/lib/types";
 import {
   buildShopkeeperWhatsAppMessage,
@@ -88,30 +89,29 @@ export function ProductDetailClient({ product }: { product: Product }) {
     setChatOpen(true);
   };
 
+  const remainingStock = Math.max(
+    0,
+    (product.stock_total ?? 25) - (product.sold_count ?? 0)
+  );
+  const parsedDiscount = parseFloat(product.discount) || 0;
   const discountText = product.discount.startsWith("-")
     ? product.discount
     : `-${product.discount}`;
   const savings = Math.max(0, product.original_price - product.price);
 
   return (
-    <div className="min-h-screen w-full  md:max-w-3xl lg:max-w-6xl mx-auto bg-surface flex flex-col relative">
-      {/* max-w-[390px] */}
+    <div className="min-h-screen w-full bg-surface flex flex-col relative transition-colors duration-500">
       {/* Contextual Header: Back + Title + Wishlist */}
-      <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin md:px-8 py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <header className="sticky top-0 z-30 w-full bg-surface border-b border-outline-variant px-3 sm:px-6 lg:px-8 py-gutter-md flex items-center justify-between gap-gutter-sm">
         <Link
           href="/"
           aria-label="Back to shop"
           className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low text-on-surface border border-outline-variant transition-transform duration-state-change active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <span
-            className="material-symbols-outlined text-title-md"
-            aria-hidden="true"
-          >
-            arrow_back
-          </span>
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         </Link>
 
-        <span className="font-headline text-title-md text-on-surface">
+        <span className="font-headline text-title-md text-on-surface truncate">
           Product Detail
         </span>
 
@@ -121,14 +121,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
           aria-label="Save to wishlist"
           className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low text-on-surface border border-outline-variant transition-transform duration-state-change active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
         >
-          <span
-            className={`material-symbols-outlined text-title-md ${wished ? "text-primary" : "text-on-surface"
+          <Heart
+            className={`w-4 h-4 ${wished ? "text-primary fill-primary" : "text-on-surface"
               }`}
-            style={wished ? { fontVariationSettings: "'FILL' 1" } : undefined}
             aria-hidden="true"
-          >
-            favorite
-          </span>
+          />
         </button>
       </header>
 
@@ -145,12 +142,14 @@ export function ProductDetailClient({ product }: { product: Product }) {
               alt={product.name}
               className="w-full h-full object-cover"
             />
-            <span
-              role="status"
-              className="absolute top-gutter-lg left-gutter-lg rounded-sm bg-primary text-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm tabular-nums"
-            >
-              {discountText}
-            </span>
+            {parsedDiscount > 0 && (
+              <span
+                role="status"
+                className="absolute top-gutter-lg left-gutter-lg rounded-sm bg-primary text-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm tabular-nums"
+              >
+                {discountText}
+              </span>
+            )}
           </div>
 
           {gallery.length > 1 && (
@@ -163,8 +162,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     type="button"
                     onClick={() => setActiveImage(imgUrl)}
                     className={`w-14 h-14 rounded-sm overflow-hidden border shrink-0 cursor-pointer ${isSelected
-                        ? "border-primary border-2"
-                        : "border-outline-variant"
+                      ? "border-primary border-2"
+                      : "border-outline-variant"
                       }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -187,8 +186,20 @@ export function ProductDetailClient({ product }: { product: Product }) {
         >
           <div className="flex flex-col gap-gutter-xs">
             <div className="flex items-center justify-between gap-gutter-sm">
-              <span className="inline-flex rounded-sm bg-secondary-container text-on-secondary-container px-gutter-sm py-gutter-xs font-label text-label-sm">
-                {product.category} · In Stock
+              <span
+                className={`inline-flex rounded-sm px-gutter-sm py-gutter-xs font-label text-label-sm ${
+                  remainingStock === 0
+                    ? "bg-error-container text-on-error-container"
+                    : remainingStock <= 5
+                      ? "bg-tertiary-container text-on-tertiary-container"
+                      : "bg-secondary-container text-on-secondary-container"
+                }`}
+              >
+                {remainingStock === 0
+                  ? `${product.category} · Out of Stock`
+                  : remainingStock <= 5
+                    ? `${product.category} · Only ${remainingStock} left`
+                    : `${product.category} · ${remainingStock} In Stock`}
               </span>
               <span className="font-body text-body-sm text-on-surface-variant">
                 SKU: {product.sku}
@@ -242,8 +253,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     type="button"
                     onClick={() => setSelectedSize(label)}
                     className={`size-pill rounded-md border py-gutter-sm font-label text-label-md transition-transform duration-state-change active:scale-95 cursor-pointer ${isSelected
-                        ? "border-primary bg-surface-variant text-primary"
-                        : "border-outline-variant bg-surface-container-lowest text-on-surface"
+                      ? "border-primary bg-surface-variant text-primary"
+                      : "border-outline-variant bg-surface-container-lowest text-on-surface"
                       }`}
                   >
                     {sz}
@@ -275,12 +286,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
             onClick={handleTalkWithShopkeeper}
             className="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-primary text-on-primary py-gutter-md px-gutter-lg font-label text-label-lg transition-transform duration-state-change ease-state-change hover:bg-primary-container active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
           >
-            <span
-              className="material-symbols-outlined text-title-md"
-              aria-hidden="true"
-            >
-              chat_bubble
-            </span>
+            <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Talk With Shopkeeper</span>
           </button>
 
